@@ -7,6 +7,7 @@ public sealed class Library
 {
     public List<Station> Favorites { get; set; } = [];
     public List<Station> Recent { get; set; } = [];
+    public List<SongEntry> Songs { get; set; } = [];
     public Station? LastStation { get; set; }
 }
 

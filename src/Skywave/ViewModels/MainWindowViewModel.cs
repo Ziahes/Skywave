@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,7 +15,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private const int SearchTab = 0;
     private const int FavoritesTab = 1;
     private const int RecentTab = 2;
+    private const int SongsTab = 3;
+    private const int MaxSongs = 100;
     private const int MaxRecentStations = 30;
+    private static readonly TimeSpan[] ReconnectDelays =
+    [
+        TimeSpan.FromSeconds(2),
+        TimeSpan.FromSeconds(4),
+        TimeSpan.FromSeconds(8),
+        TimeSpan.FromSeconds(15),
+        TimeSpan.FromSeconds(30),
+    ];
 
     private enum SearchStatus
     {
@@ -32,6 +43,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private int _resultCount;
     private bool _hasPlayedThisSession;
     private bool _suppressAutoSearch;
+    private bool _wantsPlayback;
+    private bool _isReconnecting;
+    private int _reconnectAttempts;
+    private DateTime? _lastPlayingAt;
+    private IDisposable? _reconnectTimer;
+    private IDisposable? _toastTimer;
     private List<CountryInfo> _countryData = [];
     private List<TagInfo> _tagData = [];
 
@@ -47,6 +64,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty] private PlaybackState _playbackState = PlaybackState.Stopped;
     [ObservableProperty] private double _volume = 70;
     [ObservableProperty] private string? _nowPlaying;
+    [ObservableProperty] private bool _closeToTray = true;
+    [ObservableProperty] private string? _toast;
 
     public MainWindowViewModel()
     {
@@ -56,6 +75,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         ApplyCulture();
         RebuildFilterOptions();
         Volume = Math.Clamp(settings.Volume, 0, 100);
+        CloseToTray = settings.CloseToTray;
         _player.Volume = (int)Math.Round(Volume);
 
         LoadLibrary();
@@ -67,6 +87,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         Stations.CollectionChanged += (_, _) => OnListChanged();
         Favorites.CollectionChanged += (_, _) => OnListChanged();
         Recent.CollectionChanged += (_, _) => OnListChanged();
+        Songs.CollectionChanged += (_, _) => OnListChanged();
 
         _player.StateChanged += (_, state) => Dispatcher.UIThread.Post(() => PlaybackState = state);
         _player.NowPlayingChanged += (_, title) => Dispatcher.UIThread.Post(() => NowPlaying = title);
@@ -95,20 +116,32 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _ => Stations,
     };
 
+    public ObservableCollection<SongEntry> Songs { get; } = [];
+
+    /// <summary>Copies text to the clipboard. Set by the app, which owns the window.</summary>
+    public Func<string, Task>? CopyText { get; set; }
+
     public bool IsSearchTab => SelectedTab == SearchTab;
 
-    public bool HasStations => VisibleStations.Count > 0;
+    public bool IsSongsTab => SelectedTab == SongsTab;
 
-    public bool ShowClearHistory => SelectedTab == RecentTab && Recent.Count > 0;
+    public bool IsStationsTab => SelectedTab != SongsTab;
+
+    public bool HasToast => !string.IsNullOrEmpty(Toast);
+
+    public bool HasItems => IsSongsTab ? Songs.Count > 0 : VisibleStations.Count > 0;
+
+    public bool ShowClearHistory => (SelectedTab == RecentTab && Recent.Count > 0) || (SelectedTab == SongsTab && Songs.Count > 0);
 
     public string EmptyHintText => SelectedTab switch
     {
         FavoritesTab => Text.FavoritesEmpty,
         RecentTab => Text.RecentEmpty,
+        SongsTab => Text.SongsEmpty,
         _ => Text.EmptyHint,
     };
 
-    public bool IsPlaying => PlaybackState is PlaybackState.Playing or PlaybackState.Connecting;
+    public bool IsPlaying => _isReconnecting || PlaybackState is PlaybackState.Playing or PlaybackState.Connecting;
 
     public bool HasNowPlaying => !string.IsNullOrEmpty(NowPlaying);
 
@@ -131,6 +164,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public string PlaybackLabel => PlaybackState switch
     {
+        _ when _isReconnecting && PlaybackState != PlaybackState.Connecting => string.Format(
+            CultureInfo.CurrentCulture, Text.ReconnectingFormat, _reconnectAttempts, ReconnectDelays.Length),
         PlaybackState.Connecting => Text.Connecting,
         PlaybackState.Playing => Text.Live,
         PlaybackState.Error => Text.PlaybackError,
@@ -143,6 +178,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(VisibleStations));
         OnPropertyChanged(nameof(IsSearchTab));
+        OnPropertyChanged(nameof(IsSongsTab));
+        OnPropertyChanged(nameof(IsStationsTab));
         OnPropertyChanged(nameof(EmptyHintText));
         OnListChanged();
     }
@@ -175,13 +212,150 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             SearchCommand.Execute(null);
     }
 
-    partial void OnNowPlayingChanged(string? value) => OnPropertyChanged(nameof(HasNowPlaying));
+    partial void OnNowPlayingChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasNowPlaying));
+
+        if (string.IsNullOrEmpty(value) || CurrentStation is not { } station)
+            return;
+
+        if (Songs.Count > 0 && Songs[0].Title == value && Songs[0].StationName == station.DisplayName)
+            return;
+
+        Songs.Insert(0, new SongEntry { Title = value, StationName = station.DisplayName, PlayedAt = DateTime.UtcNow });
+        while (Songs.Count > MaxSongs)
+            Songs.RemoveAt(Songs.Count - 1);
+
+        SaveLibrary();
+    }
+
+    partial void OnToastChanged(string? value) => OnPropertyChanged(nameof(HasToast));
+
+    private void ShowToast(string message)
+    {
+        _toastTimer?.Dispose();
+        Toast = message;
+        _toastTimer = DispatcherTimer.RunOnce(() => Toast = null, TimeSpan.FromSeconds(2));
+    }
+
+    private static void OpenUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch
+        {
+            // No browser available; nothing useful to do.
+        }
+    }
+
+    public void SelectTab(int index)
+    {
+        if (index is >= SearchTab and <= SongsTab)
+            SelectedTab = index;
+    }
+
+    public void ChangeVolume(int delta) => Volume = Math.Clamp(Volume + delta, 0, 100);
+
+    [RelayCommand]
+    private async Task CopySongAsync(string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title) || CopyText is null)
+            return;
+
+        await CopyText(title);
+        ShowToast(Text.SongCopied);
+    }
+
+    [RelayCommand]
+    private void SearchYouTube(string? title)
+    {
+        if (!string.IsNullOrWhiteSpace(title))
+            OpenUrl("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(title));
+    }
+
+    [RelayCommand]
+    private void SearchSpotify(string? title)
+    {
+        if (!string.IsNullOrWhiteSpace(title))
+            OpenUrl("https://open.spotify.com/search/" + Uri.EscapeDataString(title));
+    }
 
     partial void OnPlaybackStateChanged(PlaybackState value)
     {
         if (value is PlaybackState.Stopped or PlaybackState.Error)
             NowPlaying = null;
 
+        if (value == PlaybackState.Playing)
+        {
+            _isReconnecting = false;
+            _lastPlayingAt = DateTime.UtcNow;
+        }
+        else if (value is PlaybackState.Stopped or PlaybackState.Error && _wantsPlayback)
+        {
+            ScheduleReconnect();
+        }
+
+        OnPropertyChanged(nameof(IsPlaying));
+        OnPropertyChanged(nameof(PlaybackLabel));
+    }
+
+    /// <summary>
+    /// The stream dropped without the user stopping it: try again a few times, waiting longer each time.
+    /// </summary>
+    private void ScheduleReconnect()
+    {
+        if (_reconnectTimer is not null || CurrentStation is null)
+            return;
+
+        // A drop after a long stable stretch starts a fresh round of attempts.
+        if (_lastPlayingAt is { } playingSince && DateTime.UtcNow - playingSince > TimeSpan.FromSeconds(30))
+            _reconnectAttempts = 0;
+        _lastPlayingAt = null;
+
+        if (_reconnectAttempts >= ReconnectDelays.Length)
+        {
+            _wantsPlayback = false;
+            _isReconnecting = false;
+            return;
+        }
+
+        var delay = ReconnectDelays[_reconnectAttempts];
+        _reconnectAttempts++;
+        _isReconnecting = true;
+
+        _reconnectTimer = DispatcherTimer.RunOnce(() =>
+        {
+            _reconnectTimer = null;
+
+            if (!_wantsPlayback || CurrentStation is null)
+                return;
+
+            if (PlaybackState is PlaybackState.Playing or PlaybackState.Connecting)
+            {
+                _isReconnecting = false;
+                return;
+            }
+
+            _player.Play(CurrentStation.StreamUrl);
+        }, delay);
+    }
+
+    private void CancelReconnect()
+    {
+        _reconnectTimer?.Dispose();
+        _reconnectTimer = null;
+        _isReconnecting = false;
+        _reconnectAttempts = 0;
+        _lastPlayingAt = null;
+    }
+
+    private void StopPlayback()
+    {
+        _wantsPlayback = false;
+        CancelReconnect();
+        _player.Stop();
         OnPropertyChanged(nameof(IsPlaying));
         OnPropertyChanged(nameof(PlaybackLabel));
     }
@@ -198,7 +372,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private void OnListChanged()
     {
-        OnPropertyChanged(nameof(HasStations));
+        OnPropertyChanged(nameof(HasItems));
         OnPropertyChanged(nameof(ShowClearHistory));
     }
 
@@ -316,6 +490,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             Recent.Add(station);
         }
 
+        foreach (var song in library.Songs.Take(MaxSongs))
+            Songs.Add(song);
+
         if (library.LastStation is { } last)
         {
             last.IsFavorite = IsFavoriteUuid(last.StationUuid);
@@ -327,6 +504,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         Favorites = Favorites.ToList(),
         Recent = Recent.ToList(),
+        Songs = Songs.ToList(),
         LastStation = CurrentStation,
     });
 
@@ -413,6 +591,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
+        CancelReconnect();
+        _wantsPlayback = true;
         _hasPlayedThisSession = true;
         CurrentStation = station;
         _player.Play(station.StreamUrl);
@@ -426,7 +606,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private void TogglePlayback()
     {
         if (IsPlaying)
-            _player.Stop();
+            StopPlayback();
         else
             Play(CurrentStation ?? SelectedStation);
     }
@@ -461,13 +641,19 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ClearHistory()
     {
-        Recent.Clear();
+        if (IsSongsTab)
+            Songs.Clear();
+        else
+            Recent.Clear();
         SaveLibrary();
     }
 
     public void Dispose()
     {
-        SettingsStore.Save(new AppSettings { Volume = Volume, Language = Text.Code });
+        _toastTimer?.Dispose();
+        _wantsPlayback = false;
+        CancelReconnect();
+        SettingsStore.Save(new AppSettings { Volume = Volume, Language = Text.Code, CloseToTray = CloseToTray });
         SaveLibrary();
         _searchCts?.Cancel();
         _searchCts?.Dispose();

@@ -39,6 +39,23 @@ public sealed class UiText
     public required string FavoriteTip { get; init; }
     public required string ResumeHint { get; init; }
 
+    public required string ReconnectingFormat { get; init; }
+    public required string CloseToTray { get; init; }
+    public required string TrayShow { get; init; }
+    public required string TrayPlay { get; init; }
+    public required string TrayStop { get; init; }
+    public required string TrayExit { get; init; }
+
+    public required string TabSongs { get; init; }
+    public required string SongsEmpty { get; init; }
+    public required string CopySong { get; init; }
+    public required string SearchSong { get; init; }
+    public required string SearchYouTube { get; init; }
+    public required string SearchSpotify { get; init; }
+    public required string SongCopied { get; init; }
+    public required string Shortcuts { get; init; }
+    public required string ShortcutsHelp { get; init; }
+
     public static UiText English { get; } = new()
     {
         Code = "en",
@@ -69,6 +86,21 @@ public sealed class UiText
         ClearHistory = "Clear history",
         FavoriteTip = "Add to or remove from favorites",
         ResumeHint = "Press play to keep listening",
+        ReconnectingFormat = "Connection lost. Reconnecting… (attempt {0} of {1})",
+        CloseToTray = "Keep playing in the tray when the window is closed",
+        TrayShow = "Show Skywave",
+        TrayPlay = "Play",
+        TrayStop = "Stop",
+        TrayExit = "Exit",
+        TabSongs = "Songs",
+        SongsEmpty = "The songs you hear will appear here.",
+        CopySong = "Copy song",
+        SearchSong = "Search song",
+        SearchYouTube = "Search on YouTube",
+        SearchSpotify = "Search on Spotify",
+        SongCopied = "Song copied",
+        Shortcuts = "Keyboard shortcuts",
+        ShortcutsHelp = "Space · Play / stop\nCtrl+F · Search\nCtrl+D · Favorite the current station\nCtrl+1…4 · Switch tabs\nCtrl+↑ / Ctrl+↓ · Volume\nCtrl+Shift+C · Copy the song",
     };
 
     public static UiText Spanish { get; } = new()
@@ -101,6 +133,21 @@ public sealed class UiText
         ClearHistory = "Borrar historial",
         FavoriteTip = "Añadir o quitar de favoritas",
         ResumeHint = "Pulsa play para seguir escuchando",
+        ReconnectingFormat = "Se perdió la conexión. Reconectando… (intento {0} de {1})",
+        CloseToTray = "Seguir sonando en la bandeja al cerrar la ventana",
+        TrayShow = "Mostrar Skywave",
+        TrayPlay = "Reproducir",
+        TrayStop = "Detener",
+        TrayExit = "Salir",
+        TabSongs = "Canciones",
+        SongsEmpty = "Aquí aparecerán las canciones que escuches.",
+        CopySong = "Copiar canción",
+        SearchSong = "Buscar canción",
+        SearchYouTube = "Buscar en YouTube",
+        SearchSpotify = "Buscar en Spotify",
+        SongCopied = "Canción copiada",
+        Shortcuts = "Atajos de teclado",
+        ShortcutsHelp = "Espacio · Reproducir / detener\nCtrl+F · Buscar\nCtrl+D · Favorita la emisora actual\nCtrl+1…4 · Cambiar de pestaña\nCtrl+↑ / Ctrl+↓ · Volumen\nCtrl+Shift+C · Copiar la canción",
     };
 
     public static IReadOnlyList<UiText> All { get; } = [English, Spanish];

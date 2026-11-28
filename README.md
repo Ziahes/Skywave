@@ -24,6 +24,11 @@ so you can find a station by name, country or genre and start listening in secon
 - ⏯️ **Pick up where you left off**: your last station is waiting when you open Skywave.
 - 🖼️ **Station logos** in the list and in the player.
 - 🎵 **Now playing**: shows the current song (or whatever the station sends) as it changes.
+- 📋 **Copy or search the song** on YouTube or Spotify with one click.
+- 📜 **Song history**: the last 100 songs you heard, with their station and time.
+- 🗔 **Lives in the tray**: keeps playing when you close the window, with controls from the tray icon.
+- 🔁 **Automatic reconnection** when a station drops.
+- ⌨️ **Keyboard shortcuts** for playback, search, favorites, tabs and volume.
 - 🔊 **Volume control** that Skywave remembers between sessions.
 - 🌍 **Bilingual**: English and Spanish interface, switchable instantly from Settings.
 - 🌙 **Clean dark interface**, built with Avalonia.
@@ -76,7 +81,7 @@ Skywave/
 
 - Windows: `%APPDATA%\Skywave\`
 
-Inside you will find `settings.json`, with your volume and language, and `library.json`, with your favorites and recent stations.
+Inside you will find `settings.json`, with your volume and language, and `library.json`, with your favorites, recent stations and song history.
 
 ## 🙌 Credits
 

@@ -24,6 +24,11 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 - ⏯️ **Sigue donde lo dejaste**: tu última emisora te espera al abrir Skywave.
 - 🖼️ **Logos de las emisoras** en la lista y en el reproductor.
 - 🎵 **Canción actual**: muestra lo que suena (o lo que envíe la emisora) a medida que cambia.
+- 📋 **Copia o busca la canción** en YouTube o Spotify con un clic.
+- 📜 **Historial de canciones**: las últimas 100 canciones que has escuchado, con su emisora y su hora.
+- 🗔 **Vive en la bandeja**: sigue sonando al cerrar la ventana, con controles desde el icono.
+- 🔁 **Reconexión automática** cuando una emisora se corta.
+- ⌨️ **Atajos de teclado** para reproducir, buscar, favoritas, pestañas y volumen.
 - 🔊 **Control de volumen** que Skywave recuerda entre sesiones.
 - 🌍 **Bilingüe**: interfaz en inglés y español, que se cambia al momento desde Ajustes.
 - 🌙 **Interfaz oscura y limpia**, hecha con Avalonia.
@@ -76,7 +81,7 @@ Skywave/
 
 - Windows: `%APPDATA%\Skywave\`
 
-Dentro encontrarás `settings.json`, con tu volumen y tu idioma, y `library.json`, con tus favoritas y tus emisoras recientes.
+Dentro encontrarás `settings.json`, con tu volumen y tu idioma, y `library.json`, con tus favoritas, tus emisoras recientes y el historial de canciones.
 
 ## 🙌 Créditos
 

@@ -9,6 +9,24 @@ Todos los cambios importantes de Skywave se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [versionado semántico](https://semver.org/lang/es/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-11-28
+
+Skywave sigue sonando en segundo plano.
+
+### Añadido
+
+- **Bandeja del sistema**: Skywave vive en la bandeja, con Mostrar, Reproducir/Detener y Salir, y
+  un aviso con la emisora y la canción actuales. Al cerrar la ventana sigue sonando; se puede
+  desactivar en Ajustes.
+- **Reconexión automática**: si una emisora se corta, Skywave lo reintenta hasta cinco veces con
+  esperas cada vez más largas, y muestra el progreso en el reproductor.
+- **Copiar o buscar la canción**: copia la canción actual o búscala en YouTube o Spotify desde el
+  reproductor.
+- **Historial de canciones**: una nueva pestaña Canciones con las últimas 100 canciones, su emisora
+  y su hora, y las mismas acciones para copiar y buscar.
+- **Atajos de teclado**: Espacio (reproducir/detener), Ctrl+F (buscar), Ctrl+D (favorita),
+  Ctrl+1…4 (pestañas), Ctrl+↑/↓ (volumen) y Ctrl+Shift+C (copiar la canción), listados en Ajustes.
+
 ## [0.2.0] - 2026-11-28
 
 Tus emisoras, siempre a mano.
@@ -52,5 +70,6 @@ Primera versión de Skywave.
 - Fijado `Tmds.DBus.Protocol` en 0.21.3 para evitar la vulnerabilidad
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
 
+[0.3.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.1.0

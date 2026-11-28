@@ -9,6 +9,23 @@ All notable changes to Skywave are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-11-28
+
+Skywave keeps playing in the background.
+
+### Added
+
+- **System tray**: Skywave lives in the tray, with Show, Play/Stop and Exit, and a tooltip with the
+  current station and song. Closing the window keeps it playing; this can be turned off in Settings.
+- **Automatic reconnection**: when a stream drops, Skywave retries up to five times with growing
+  waits, and shows the progress in the player.
+- **Copy or search the song**: copy the current song or search it on YouTube or Spotify from the
+  player.
+- **Song history**: a new Songs tab with the last 100 songs heard, their station and time, and the
+  same copy and search actions.
+- **Keyboard shortcuts**: Space (play/stop), Ctrl+F (search), Ctrl+D (favorite), Ctrl+1…4 (tabs),
+  Ctrl+↑/↓ (volume) and Ctrl+Shift+C (copy the song), listed in Settings.
+
 ## [0.2.0] - 2026-11-28
 
 Your stations, always at hand.
@@ -51,5 +68,6 @@ Skywave's first release.
 - Pinned `Tmds.DBus.Protocol` to 0.21.3 to avoid the vulnerability
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) inherited from Avalonia.
 
+[0.3.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.1.0

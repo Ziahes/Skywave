@@ -8,6 +8,9 @@ public sealed class AppSettings
 
     /// <summary>Interface language code ("en" or "es"). Null means follow the system language.</summary>
     public string? Language { get; set; }
+
+    /// <summary>When true, closing the window keeps Skywave playing in the system tray.</summary>
+    public bool CloseToTray { get; set; } = true;
 }
 
 /// <summary>
