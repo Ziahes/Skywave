@@ -9,6 +9,28 @@ Todos los cambios importantes de Skywave se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [versionado semántico](https://semver.org/lang/es/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-28
+
+Tus emisoras, siempre a mano.
+
+### Añadido
+
+- **Favoritas**: un corazón en cada emisora y en el reproductor la guarda en la nueva pestaña
+  Favoritas.
+- **Recientes**: las últimas 30 emisoras que has escuchado, en su propia pestaña, con un botón para
+  borrar el historial.
+- **Reanudar al abrir**: la última emisora queda lista en el reproductor al abrir Skywave.
+- **Logos de las emisoras** en la lista y en el reproductor, cargados en segundo plano. Las
+  emisoras sin logo mantienen su inicial.
+- **Desplegables de país y género** sacados del catálogo de Radio Browser. Los países salen en el
+  idioma de la app y los géneros, ordenados por popularidad. Al elegir uno se busca al momento.
+
+### Cambiado
+
+- La ventana se organiza ahora en tres pestañas: Buscar, Favoritas y Recientes.
+- La búsqueda por país usa ahora el código del país, y la de género la etiqueta exacta, para dar
+  resultados más precisos.
+
 ## [0.1.0] - 2026-11-28
 
 Primera versión de Skywave.
@@ -30,4 +52,5 @@ Primera versión de Skywave.
 - Fijado `Tmds.DBus.Protocol` en 0.21.3 para evitar la vulnerabilidad
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
 
+[0.2.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.1.0

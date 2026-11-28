@@ -17,8 +17,12 @@ so you can find a station by name, country or genre and start listening in secon
 
 ## ✨ Features
 
-- 🔎 **Station search** by name, country and genre.
+- 🔎 **Station search** by name, with country and genre dropdowns built from the real catalog.
 - 🔥 **Popular stations on launch**, so there is always something to listen to.
+- ❤️ **Favorites**: save your stations with a heart and keep them one click away.
+- 🕘 **Recent stations**: your listening history, ready to play again.
+- ⏯️ **Pick up where you left off**: your last station is waiting when you open Skywave.
+- 🖼️ **Station logos** in the list and in the player.
 - 🎵 **Now playing**: shows the current song (or whatever the station sends) as it changes.
 - 🔊 **Volume control** that Skywave remembers between sessions.
 - 🌍 **Bilingual**: English and Spanish interface, switchable instantly from Settings.
@@ -72,7 +76,7 @@ Skywave/
 
 - Windows: `%APPDATA%\Skywave\`
 
-Inside you will find `settings.json`, with your volume and language.
+Inside you will find `settings.json`, with your volume and language, and `library.json`, with your favorites and recent stations.
 
 ## 🙌 Credits
 

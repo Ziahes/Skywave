@@ -11,26 +11,39 @@
         WindowStartupLocation="CenterScreen"
         Background="#0F1218">
 
+  <Window.Resources>
+    <StreamGeometry x:Key="HeartFilled">M12,21.35l-1.45-1.32C5.4,15.36,2,12.28,2,8.5C2,5.42,4.42,3,7.5,3c1.74,0,3.41,0.81,4.5,2.09C13.09,3.81,14.76,3,16.5,3C19.58,3,22,5.42,22,8.5c0,3.78-3.4,6.86-8.55,11.54L12,21.35z</StreamGeometry>
+    <StreamGeometry x:Key="HeartOutline">M16.5,3c-1.74,0-3.41,0.81-4.5,2.09C10.91,3.81,9.24,3,7.5,3C4.42,3,2,5.42,2,8.5c0,3.78,3.4,6.86,8.55,11.54L12,21.35l1.45-1.32C18.6,15.36,22,12.28,22,8.5C22,5.42,19.58,3,16.5,3z M12.1,18.55l-0.1,0.1l-0.1-0.1C7.14,14.24,4,11.39,4,8.5C4,6.5,5.5,5,7.5,5c1.54,0,3.04,0.99,3.57,2.36h1.87C13.46,5.99,14.96,5,16.5,5c2,0,3.5,1.5,3.5,3.5C20,11.39,16.86,14.24,12.1,18.55z</StreamGeometry>
+    <SolidColorBrush x:Key="FavoriteBrush" Color="#FF6B8A" />
+  </Window.Resources>
+
+  <Window.Styles>
+    <Style Selector="Button.icon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </Window.Styles>
+
   <Grid RowDefinitions="Auto,*,Auto">
 
-    <!-- Search -->
-    <Border Grid.Row="0" Padding="20,18,20,10">
-      <StackPanel Spacing="8">
-        <Grid ColumnDefinitions="2*,*,*,Auto,Auto">
-          <TextBox Grid.Column="0" Margin="0,0,8,0"
-                   Watermark="{Binding Text.SearchNameHint}"
-                   Text="{Binding SearchName}" />
-          <TextBox Grid.Column="1" Margin="0,0,8,0"
-                   Watermark="{Binding Text.SearchCountryHint}"
-                   Text="{Binding SearchCountry}" />
-          <TextBox Grid.Column="2" Margin="0,0,8,0"
-                   Watermark="{Binding Text.SearchGenreHint}"
-                   Text="{Binding SearchTag}" />
-          <Button Grid.Column="3" Classes="accent" Padding="20,6"
-                  Content="{Binding Text.SearchButton}" IsDefault="True"
-                  Command="{Binding SearchCommand}" />
-          <Button Grid.Column="4" Margin="8,0,0,0" Padding="8"
-                  VerticalAlignment="Stretch"
+    <!-- Tabs and search -->
+    <Border Grid.Row="0" Padding="20,12,20,10">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <TabStrip Grid.Column="0" SelectedIndex="{Binding SelectedTab}">
+            <TabStripItem Content="{Binding Text.TabSearch}" />
+            <TabStripItem Content="{Binding Text.TabFavorites}" />
+            <TabStripItem Content="{Binding Text.TabRecent}" />
+          </TabStrip>
+
+          <Button Grid.Column="1" Margin="0,0,8,0"
+                  Content="{Binding Text.ClearHistory}"
+                  Command="{Binding ClearHistoryCommand}"
+                  IsVisible="{Binding ShowClearHistory}" />
+
+          <Button Grid.Column="2" Padding="8" VerticalAlignment="Center"
                   ToolTip.Tip="{Binding Text.Settings}">
             <PathIcon Width="18" Height="18" Data="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
             <Button.Flyout>
@@ -48,35 +61,62 @@
             </Button.Flyout>
           </Button>
         </Grid>
-        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="#8A94A6" />
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsSearchTab}">
+          <Grid ColumnDefinitions="2*,*,*,Auto">
+            <TextBox Grid.Column="0" Margin="0,0,8,0"
+                     Watermark="{Binding Text.SearchNameHint}"
+                     Text="{Binding SearchName}" />
+            <ComboBox Grid.Column="1" Margin="0,0,8,0"
+                      HorizontalAlignment="Stretch" MaxDropDownHeight="360"
+                      ItemsSource="{Binding Countries}"
+                      SelectedItem="{Binding SelectedCountry}" />
+            <ComboBox Grid.Column="2" Margin="0,0,8,0"
+                      HorizontalAlignment="Stretch" MaxDropDownHeight="360"
+                      ItemsSource="{Binding Genres}"
+                      SelectedItem="{Binding SelectedGenre}" />
+            <Button Grid.Column="3" Classes="accent" Padding="20,6"
+                    Content="{Binding Text.SearchButton}" IsDefault="True"
+                    Command="{Binding SearchCommand}" />
+          </Grid>
+          <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="#8A94A6" />
+        </StackPanel>
       </StackPanel>
     </Border>
 
-    <!-- Results -->
+    <!-- Station list -->
     <ProgressBar Grid.Row="1" VerticalAlignment="Top" Margin="20,0"
                  Height="2" MinHeight="2"
                  IsIndeterminate="True"
                  IsVisible="{Binding IsSearching}" />
 
-    <TextBlock Grid.Row="1"
+    <TextBlock Grid.Row="1" Margin="40,0"
                HorizontalAlignment="Center" VerticalAlignment="Center"
+               TextAlignment="Center" TextWrapping="Wrap"
                Foreground="#5C6678"
-               Text="{Binding Text.EmptyHint}"
+               Text="{Binding EmptyHintText}"
                IsVisible="{Binding !HasStations}" />
 
-    <ListBox Grid.Row="1" Margin="12,6,12,8"
+    <ListBox x:Name="StationList"
+             Grid.Row="1" Margin="12,6,12,8"
              Background="Transparent"
-             ItemsSource="{Binding Stations}"
+             ItemsSource="{Binding VisibleStations}"
              SelectedItem="{Binding SelectedStation}"
              DoubleTapped="OnStationDoubleTapped">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="m:Station">
-          <Grid ColumnDefinitions="Auto,*" Margin="2,4">
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="2,4">
             <Border Width="40" Height="40" Margin="0,0,12,0"
-                    CornerRadius="8" Background="#1E2633">
-              <TextBlock Text="{Binding Initial}"
-                         HorizontalAlignment="Center" VerticalAlignment="Center"
-                         FontWeight="SemiBold" Foreground="#4FA3FF" />
+                    CornerRadius="8" ClipToBounds="True" Background="#1E2633">
+              <Panel>
+                <TextBlock Text="{Binding Initial}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="SemiBold" Foreground="#4FA3FF"
+                           IsVisible="{Binding !HasLogo}" />
+                <Border Background="#F2F4F8" Padding="3" IsVisible="{Binding HasLogo}">
+                  <Image Source="{Binding Logo}" Stretch="Uniform" />
+                </Border>
+              </Panel>
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
               <TextBlock Text="{Binding DisplayName}"
@@ -84,6 +124,17 @@
               <TextBlock Text="{Binding Subtitle}"
                          FontSize="12" Foreground="#8A94A6" TextTrimming="CharacterEllipsis" />
             </StackPanel>
+            <Button Grid.Column="2" Classes="icon"
+                    Command="{Binding #StationList.((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}"
+                    CommandParameter="{Binding}"
+                    ToolTip.Tip="{Binding #StationList.((vm:MainWindowViewModel)DataContext).Text.FavoriteTip}">
+              <Panel>
+                <PathIcon Width="18" Height="18" Foreground="{StaticResource FavoriteBrush}"
+                          Data="{StaticResource HeartFilled}" IsVisible="{Binding IsFavorite}" />
+                <PathIcon Width="18" Height="18" Foreground="#5C6678"
+                          Data="{StaticResource HeartOutline}" IsVisible="{Binding !IsFavorite}" />
+              </Panel>
+            </Button>
           </Grid>
         </DataTemplate>
       </ListBox.ItemTemplate>
@@ -92,7 +143,7 @@
     <!-- Player -->
     <Border Grid.Row="2" Padding="20,12"
             Background="#161B24" BorderBrush="#222A36" BorderThickness="0,1,0,0">
-      <Grid ColumnDefinitions="Auto,*,Auto">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
         <Button Grid.Column="0" Classes="accent"
                 Width="44" Height="44" CornerRadius="22" Padding="0"
                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
@@ -107,7 +158,13 @@
           </Panel>
         </Button>
 
-        <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center" Spacing="2">
+        <Border Grid.Column="1" Width="40" Height="40" Margin="16,0,0,0"
+                CornerRadius="8" ClipToBounds="True" Background="#F2F4F8" Padding="3"
+                IsVisible="{Binding CurrentStation.HasLogo, FallbackValue=False}">
+          <Image Source="{Binding CurrentStation.Logo, FallbackValue={x:Null}}" Stretch="Uniform" />
+        </Border>
+
+        <StackPanel Grid.Column="2" Margin="16,0" VerticalAlignment="Center" Spacing="2">
           <TextBlock Text="{Binding CurrentStationName}"
                      FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
           <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasNowPlaying}">
@@ -120,7 +177,20 @@
                      FontSize="12" Foreground="#8A94A6" TextTrimming="CharacterEllipsis" />
         </StackPanel>
 
-        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+        <Button Grid.Column="3" Classes="icon" Margin="0,0,12,0"
+                Command="{Binding ToggleFavoriteCommand}"
+                CommandParameter="{Binding CurrentStation}"
+                ToolTip.Tip="{Binding Text.FavoriteTip}"
+                IsVisible="{Binding HasCurrentStation}">
+          <Panel>
+            <PathIcon Width="20" Height="20" Foreground="{StaticResource FavoriteBrush}"
+                      Data="{StaticResource HeartFilled}" IsVisible="{Binding IsCurrentFavorite}" />
+            <PathIcon Width="20" Height="20" Foreground="#8A94A6"
+                      Data="{StaticResource HeartOutline}" IsVisible="{Binding !IsCurrentFavorite}" />
+          </Panel>
+        </Button>
+
+        <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
           <PathIcon Width="16" Height="16" Foreground="#8A94A6"
                     Data="M3,9 L7,9 L12,4 L12,20 L7,15 L3,15 Z" />
           <Slider Width="140" VerticalAlignment="Center"

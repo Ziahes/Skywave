@@ -11,6 +11,11 @@ namespace Skywave.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject, IDisposable
 {
+    private const int SearchTab = 0;
+    private const int FavoritesTab = 1;
+    private const int RecentTab = 2;
+    private const int MaxRecentStations = 30;
+
     private enum SearchStatus
     {
         None,
@@ -25,12 +30,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private CancellationTokenSource? _searchCts;
     private SearchStatus _searchStatus;
     private int _resultCount;
+    private bool _hasPlayedThisSession;
+    private bool _suppressAutoSearch;
+    private List<CountryInfo> _countryData = [];
+    private List<TagInfo> _tagData = [];
 
     [ObservableProperty] private UiText _text = UiText.English;
     [ObservableProperty] private int _languageIndex;
+    [ObservableProperty] private int _selectedTab;
     [ObservableProperty] private string _searchName = "";
-    [ObservableProperty] private string _searchCountry = "";
-    [ObservableProperty] private string _searchTag = "";
+    [ObservableProperty] private FilterOption? _selectedCountry;
+    [ObservableProperty] private FilterOption? _selectedGenre;
     [ObservableProperty] private bool _isSearching;
     [ObservableProperty] private Station? _selectedStation;
     [ObservableProperty] private Station? _currentStation;
@@ -43,26 +53,68 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         var settings = SettingsStore.Load();
         Text = UiText.FromCode(settings.Language);
         LanguageIndex = IndexOf(Text);
+        ApplyCulture();
+        RebuildFilterOptions();
         Volume = Math.Clamp(settings.Volume, 0, 100);
         _player.Volume = (int)Math.Round(Volume);
 
-        Stations.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasStations));
+        LoadLibrary();
+        var savedStations = Favorites.Concat(Recent).ToList();
+        if (CurrentStation is not null)
+            savedStations.Add(CurrentStation);
+        LogoLoader.LoadFor(savedStations);
+
+        Stations.CollectionChanged += (_, _) => OnListChanged();
+        Favorites.CollectionChanged += (_, _) => OnListChanged();
+        Recent.CollectionChanged += (_, _) => OnListChanged();
+
         _player.StateChanged += (_, state) => Dispatcher.UIThread.Post(() => PlaybackState = state);
         _player.NowPlayingChanged += (_, title) => Dispatcher.UIThread.Post(() => NowPlaying = title);
 
         // Start with the most popular stations so the window is never empty.
         SearchCommand.Execute(null);
+        _ = LoadFiltersAsync();
     }
+
+    public ObservableCollection<FilterOption> Countries { get; } = [];
+
+    public ObservableCollection<FilterOption> Genres { get; } = [];
 
     public ObservableCollection<Station> Stations { get; } = [];
 
+    public ObservableCollection<Station> Favorites { get; } = [];
+
+    public ObservableCollection<Station> Recent { get; } = [];
+
     public IReadOnlyList<string> LanguageNames { get; } = ["English", "Español"];
 
-    public bool HasStations => Stations.Count > 0;
+    public ObservableCollection<Station> VisibleStations => SelectedTab switch
+    {
+        FavoritesTab => Favorites,
+        RecentTab => Recent,
+        _ => Stations,
+    };
+
+    public bool IsSearchTab => SelectedTab == SearchTab;
+
+    public bool HasStations => VisibleStations.Count > 0;
+
+    public bool ShowClearHistory => SelectedTab == RecentTab && Recent.Count > 0;
+
+    public string EmptyHintText => SelectedTab switch
+    {
+        FavoritesTab => Text.FavoritesEmpty,
+        RecentTab => Text.RecentEmpty,
+        _ => Text.EmptyHint,
+    };
 
     public bool IsPlaying => PlaybackState is PlaybackState.Playing or PlaybackState.Connecting;
 
     public bool HasNowPlaying => !string.IsNullOrEmpty(NowPlaying);
+
+    public bool HasCurrentStation => CurrentStation is not null;
+
+    public bool IsCurrentFavorite => CurrentStation?.IsFavorite == true;
 
     public string CurrentStationName => CurrentStation?.DisplayName ?? Text.NoStation;
 
@@ -82,8 +134,18 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         PlaybackState.Connecting => Text.Connecting,
         PlaybackState.Playing => Text.Live,
         PlaybackState.Error => Text.PlaybackError,
-        _ => CurrentStation is null ? Text.DoubleClickHint : Text.Stopped,
+        _ when CurrentStation is null => Text.DoubleClickHint,
+        _ when !_hasPlayedThisSession => Text.ResumeHint,
+        _ => Text.Stopped,
     };
+
+    partial void OnSelectedTabChanged(int value)
+    {
+        OnPropertyChanged(nameof(VisibleStations));
+        OnPropertyChanged(nameof(IsSearchTab));
+        OnPropertyChanged(nameof(EmptyHintText));
+        OnListChanged();
+    }
 
     partial void OnLanguageIndexChanged(int value)
     {
@@ -93,9 +155,24 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     partial void OnTextChanged(UiText value)
     {
+        ApplyCulture();
+        RebuildFilterOptions();
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(PlaybackLabel));
         OnPropertyChanged(nameof(CurrentStationName));
+        OnPropertyChanged(nameof(EmptyHintText));
+    }
+
+    partial void OnSelectedCountryChanged(FilterOption? value)
+    {
+        if (!_suppressAutoSearch && value is not null)
+            SearchCommand.Execute(null);
+    }
+
+    partial void OnSelectedGenreChanged(FilterOption? value)
+    {
+        if (!_suppressAutoSearch && value is not null)
+            SearchCommand.Execute(null);
     }
 
     partial void OnNowPlayingChanged(string? value) => OnPropertyChanged(nameof(HasNowPlaying));
@@ -113,9 +190,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(CurrentStationName));
         OnPropertyChanged(nameof(PlaybackLabel));
+        OnPropertyChanged(nameof(HasCurrentStation));
+        OnPropertyChanged(nameof(IsCurrentFavorite));
     }
 
     partial void OnVolumeChanged(double value) => _player.Volume = (int)Math.Round(value);
+
+    private void OnListChanged()
+    {
+        OnPropertyChanged(nameof(HasStations));
+        OnPropertyChanged(nameof(ShowClearHistory));
+    }
 
     private void SetStatus(SearchStatus status, int resultCount = 0)
     {
@@ -135,6 +220,144 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         return 0;
     }
 
+    private void ApplyCulture()
+    {
+        var culture = CultureInfo.GetCultureInfo(Text.Code);
+        CultureInfo.CurrentUICulture = culture;
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+    }
+
+    private async Task LoadFiltersAsync()
+    {
+        try
+        {
+            var countriesTask = _client.GetCountriesAsync(CancellationToken.None);
+            var tagsTask = _client.GetTagsAsync(CancellationToken.None);
+
+            _countryData = (await countriesTask)
+                .GroupBy(c => c.Code.ToUpperInvariant())
+                .Select(g => new CountryInfo
+                {
+                    Code = g.Key,
+                    Name = g.OrderByDescending(c => c.StationCount).First().Name,
+                    StationCount = g.Sum(c => c.StationCount),
+                })
+                .ToList();
+            _tagData = (await tagsTask).ToList();
+
+            RebuildFilterOptions();
+        }
+        catch
+        {
+            // Without the lists the dropdowns just offer "all"; searching by name still works.
+        }
+    }
+
+    private void RebuildFilterOptions()
+    {
+        var countryCode = SelectedCountry?.Value ?? "";
+        var genre = SelectedGenre?.Value ?? "";
+
+        _suppressAutoSearch = true;
+        try
+        {
+            var comparer = StringComparer.Create(CultureInfo.GetCultureInfo(Text.Code), ignoreCase: true);
+
+            Countries.Clear();
+            Countries.Add(new FilterOption("", Text.AnyCountry));
+            foreach (var option in _countryData
+                         .Select(c => new FilterOption(c.Code, CountryName(c)))
+                         .OrderBy(o => o.Label, comparer))
+            {
+                Countries.Add(option);
+            }
+
+            Genres.Clear();
+            Genres.Add(new FilterOption("", Text.AnyGenre));
+            foreach (var tag in _tagData)
+                Genres.Add(new FilterOption(tag.Name, char.ToUpper(tag.Name[0], CultureInfo.CurrentCulture) + tag.Name[1..]));
+
+            SelectedCountry = Countries.FirstOrDefault(o => o.Value == countryCode) ?? Countries[0];
+            SelectedGenre = Genres.FirstOrDefault(o => o.Value == genre) ?? Genres[0];
+        }
+        finally
+        {
+            _suppressAutoSearch = false;
+        }
+    }
+
+    private static string CountryName(CountryInfo country)
+    {
+        try
+        {
+            return new RegionInfo(country.Code).DisplayName;
+        }
+        catch (ArgumentException)
+        {
+            return country.Name;
+        }
+    }
+
+    private bool IsFavoriteUuid(string uuid) => Favorites.Any(f => f.StationUuid == uuid);
+
+    private void LoadLibrary()
+    {
+        var library = LibraryStore.Load();
+
+        foreach (var station in library.Favorites)
+        {
+            station.IsFavorite = true;
+            Favorites.Add(station);
+        }
+
+        foreach (var station in library.Recent)
+        {
+            station.IsFavorite = IsFavoriteUuid(station.StationUuid);
+            Recent.Add(station);
+        }
+
+        if (library.LastStation is { } last)
+        {
+            last.IsFavorite = IsFavoriteUuid(last.StationUuid);
+            CurrentStation = last;
+        }
+    }
+
+    private void SaveLibrary() => LibraryStore.Save(new Library
+    {
+        Favorites = Favorites.ToList(),
+        Recent = Recent.ToList(),
+        LastStation = CurrentStation,
+    });
+
+    private void SetFavoriteFlag(string uuid, bool isFavorite)
+    {
+        foreach (var station in Stations.Concat(Favorites).Concat(Recent))
+        {
+            if (station.StationUuid == uuid)
+                station.IsFavorite = isFavorite;
+        }
+
+        if (CurrentStation?.StationUuid == uuid)
+            CurrentStation.IsFavorite = isFavorite;
+
+        OnPropertyChanged(nameof(IsCurrentFavorite));
+    }
+
+    private void AddToRecent(Station station)
+    {
+        for (var i = Recent.Count - 1; i >= 0; i--)
+        {
+            if (Recent[i].StationUuid == station.StationUuid)
+                Recent.RemoveAt(i);
+        }
+
+        Recent.Insert(0, station);
+
+        while (Recent.Count > MaxRecentStations)
+            Recent.RemoveAt(Recent.Count - 1);
+    }
+
     [RelayCommand]
     private async Task SearchAsync()
     {
@@ -148,13 +371,19 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         try
         {
-            var results = await _client.SearchAsync(SearchName.Trim(), SearchCountry.Trim(), SearchTag.Trim(), token);
+            var results = await _client.SearchAsync(
+                SearchName.Trim(), SelectedCountry?.Value ?? "", SelectedGenre?.Value ?? "", token);
+            var favoriteIds = Favorites.Select(f => f.StationUuid).ToHashSet();
 
             Stations.Clear();
             foreach (var station in results)
+            {
+                station.IsFavorite = favoriteIds.Contains(station.StationUuid);
                 Stations.Add(station);
+            }
 
             SetStatus(SearchStatus.Results, results.Count);
+            LogoLoader.LoadFor(results);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -184,9 +413,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
+        _hasPlayedThisSession = true;
         CurrentStation = station;
         _player.Play(station.StreamUrl);
         _ = _client.RegisterClickAsync(station.StationUuid);
+
+        AddToRecent(station);
+        SaveLibrary();
     }
 
     [RelayCommand]
@@ -198,9 +431,44 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             Play(CurrentStation ?? SelectedStation);
     }
 
+    [RelayCommand]
+    private void ToggleFavorite(Station? station)
+    {
+        if (station is null)
+            return;
+
+        var uuid = station.StationUuid;
+
+        if (IsFavoriteUuid(uuid))
+        {
+            for (var i = Favorites.Count - 1; i >= 0; i--)
+            {
+                if (Favorites[i].StationUuid == uuid)
+                    Favorites.RemoveAt(i);
+            }
+
+            SetFavoriteFlag(uuid, false);
+        }
+        else
+        {
+            Favorites.Insert(0, station);
+            SetFavoriteFlag(uuid, true);
+        }
+
+        SaveLibrary();
+    }
+
+    [RelayCommand]
+    private void ClearHistory()
+    {
+        Recent.Clear();
+        SaveLibrary();
+    }
+
     public void Dispose()
     {
         SettingsStore.Save(new AppSettings { Volume = Volume, Language = Text.Code });
+        SaveLibrary();
         _searchCts?.Cancel();
         _searchCts?.Dispose();
         _player.Dispose();

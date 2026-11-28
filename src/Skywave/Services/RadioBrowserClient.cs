@@ -26,7 +26,7 @@ public sealed class RadioBrowserClient : IDisposable
     }
 
     public async Task<IReadOnlyList<Station>> SearchAsync(
-        string name, string country, string tag, CancellationToken cancellationToken)
+        string name, string countryCode, string tag, CancellationToken cancellationToken)
     {
         var query = new List<string>
         {
@@ -37,22 +37,48 @@ public sealed class RadioBrowserClient : IDisposable
         };
 
         if (!string.IsNullOrWhiteSpace(name)) query.Add($"name={Uri.EscapeDataString(name)}");
-        if (!string.IsNullOrWhiteSpace(country)) query.Add($"country={Uri.EscapeDataString(country)}");
-        if (!string.IsNullOrWhiteSpace(tag)) query.Add($"tag={Uri.EscapeDataString(tag)}");
+        if (!string.IsNullOrWhiteSpace(countryCode)) query.Add($"countrycode={Uri.EscapeDataString(countryCode)}");
+        if (!string.IsNullOrWhiteSpace(tag))
+        {
+            query.Add($"tag={Uri.EscapeDataString(tag)}");
+            query.Add("tagExact=true");
+        }
 
-        var path = "/json/stations/search?" + string.Join('&', query);
+        var stations = await GetAsync<List<Station>>("/json/stations/search?" + string.Join('&', query), cancellationToken);
+
+        return (stations ?? [])
+            .Where(s => Uri.TryCreate(s.StreamUrl, UriKind.Absolute, out _))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<CountryInfo>> GetCountriesAsync(CancellationToken cancellationToken)
+    {
+        var countries = await GetAsync<List<CountryInfo>>("/json/countries?hidebroken=true", cancellationToken);
+
+        return (countries ?? [])
+            .Where(c => c.Code.Length == 2 && c.StationCount > 0)
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<TagInfo>> GetTagsAsync(CancellationToken cancellationToken)
+    {
+        var tags = await GetAsync<List<TagInfo>>(
+            "/json/tags?order=stationcount&reverse=true&hidebroken=true&limit=150", cancellationToken);
+
+        return (tags ?? [])
+            .Where(t => !string.IsNullOrWhiteSpace(t.Name))
+            .ToList();
+    }
+
+    private async Task<T?> GetAsync<T>(string path, CancellationToken cancellationToken)
+    {
         Exception? lastError = null;
 
         foreach (var server in Servers)
         {
             try
             {
-                var stations = await _http.GetFromJsonAsync<List<Station>>(
-                    $"https://{server}{path}", cancellationToken);
-
-                return (stations ?? [])
-                    .Where(s => Uri.TryCreate(s.StreamUrl, UriKind.Absolute, out _))
-                    .ToList();
+                return await _http.GetFromJsonAsync<T>($"https://{server}{path}", cancellationToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {

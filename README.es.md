@@ -17,8 +17,12 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 
 ## ✨ Funciones
 
-- 🔎 **Búsqueda de emisoras** por nombre, país y género.
+- 🔎 **Búsqueda de emisoras** por nombre, con desplegables de país y género sacados del catálogo real.
 - 🔥 **Emisoras populares al abrir**, para que siempre haya algo que escuchar.
+- ❤️ **Favoritas**: guarda tus emisoras con un corazón y tenlas a un clic.
+- 🕘 **Recientes**: tu historial de escucha, listo para volver a sonar.
+- ⏯️ **Sigue donde lo dejaste**: tu última emisora te espera al abrir Skywave.
+- 🖼️ **Logos de las emisoras** en la lista y en el reproductor.
 - 🎵 **Canción actual**: muestra lo que suena (o lo que envíe la emisora) a medida que cambia.
 - 🔊 **Control de volumen** que Skywave recuerda entre sesiones.
 - 🌍 **Bilingüe**: interfaz en inglés y español, que se cambia al momento desde Ajustes.
@@ -72,7 +76,7 @@ Skywave/
 
 - Windows: `%APPDATA%\Skywave\`
 
-Dentro encontrarás `settings.json`, con tu volumen y tu idioma.
+Dentro encontrarás `settings.json`, con tu volumen y tu idioma, y `library.json`, con tus favoritas y tus emisoras recientes.
 
 ## 🙌 Créditos
 

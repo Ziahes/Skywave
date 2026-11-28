@@ -8,8 +8,8 @@ public sealed class UiText
     public required string Code { get; init; }
 
     public required string SearchNameHint { get; init; }
-    public required string SearchCountryHint { get; init; }
-    public required string SearchGenreHint { get; init; }
+    public required string AnyCountry { get; init; }
+    public required string AnyGenre { get; init; }
     public required string SearchButton { get; init; }
     public required string EmptyHint { get; init; }
 
@@ -30,12 +30,21 @@ public sealed class UiText
     public required string Settings { get; init; }
     public required string Language { get; init; }
 
+    public required string TabSearch { get; init; }
+    public required string TabFavorites { get; init; }
+    public required string TabRecent { get; init; }
+    public required string FavoritesEmpty { get; init; }
+    public required string RecentEmpty { get; init; }
+    public required string ClearHistory { get; init; }
+    public required string FavoriteTip { get; init; }
+    public required string ResumeHint { get; init; }
+
     public static UiText English { get; } = new()
     {
         Code = "en",
         SearchNameHint = "Station name",
-        SearchCountryHint = "Country",
-        SearchGenreHint = "Genre",
+        AnyCountry = "All countries",
+        AnyGenre = "All genres",
         SearchButton = "Search",
         EmptyHint = "Search stations by name, country or genre.",
         Searching = "Searching…",
@@ -52,14 +61,22 @@ public sealed class UiText
         Stopped = "Stopped",
         Settings = "Settings",
         Language = "Language",
+        TabSearch = "Search",
+        TabFavorites = "Favorites",
+        TabRecent = "Recent",
+        FavoritesEmpty = "You have no favorites yet. Click the heart next to a station to save it here.",
+        RecentEmpty = "The stations you listen to will appear here.",
+        ClearHistory = "Clear history",
+        FavoriteTip = "Add to or remove from favorites",
+        ResumeHint = "Press play to keep listening",
     };
 
     public static UiText Spanish { get; } = new()
     {
         Code = "es",
         SearchNameHint = "Nombre de la emisora",
-        SearchCountryHint = "País",
-        SearchGenreHint = "Género",
+        AnyCountry = "Todos los países",
+        AnyGenre = "Todos los géneros",
         SearchButton = "Buscar",
         EmptyHint = "Busca emisoras por nombre, país o género.",
         Searching = "Buscando…",
@@ -76,6 +93,14 @@ public sealed class UiText
         Stopped = "Detenido",
         Settings = "Ajustes",
         Language = "Idioma",
+        TabSearch = "Buscar",
+        TabFavorites = "Favoritas",
+        TabRecent = "Recientes",
+        FavoritesEmpty = "Todavía no tienes favoritas. Pulsa el corazón de una emisora para guardarla aquí.",
+        RecentEmpty = "Aquí aparecerán las emisoras que escuches.",
+        ClearHistory = "Borrar historial",
+        FavoriteTip = "Añadir o quitar de favoritas",
+        ResumeHint = "Pulsa play para seguir escuchando",
     };
 
     public static IReadOnlyList<UiText> All { get; } = [English, Spanish];

@@ -1,9 +1,14 @@
 using System.Text.Json.Serialization;
+using Avalonia.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Skywave.Models;
 
-public sealed class Station
+public sealed class Station : ObservableObject
 {
+    private bool _isFavorite;
+    private Bitmap? _logo;
+
     [JsonPropertyName("stationuuid")] public string StationUuid { get; set; } = "";
     [JsonPropertyName("name")] public string Name { get; set; } = "";
     [JsonPropertyName("url")] public string Url { get; set; } = "";
@@ -15,6 +20,27 @@ public sealed class Station
     [JsonPropertyName("countrycode")] public string CountryCode { get; set; } = "";
     [JsonPropertyName("codec")] public string Codec { get; set; } = "";
     [JsonPropertyName("bitrate")] public int Bitrate { get; set; }
+
+    [JsonIgnore]
+    public bool IsFavorite
+    {
+        get => _isFavorite;
+        set => SetProperty(ref _isFavorite, value);
+    }
+
+    [JsonIgnore]
+    public Bitmap? Logo
+    {
+        get => _logo;
+        set
+        {
+            if (SetProperty(ref _logo, value))
+                OnPropertyChanged(nameof(HasLogo));
+        }
+    }
+
+    [JsonIgnore]
+    public bool HasLogo => _logo is not null;
 
     [JsonIgnore]
     public string DisplayName => string.IsNullOrWhiteSpace(Name) ? "Unnamed station" : Name.Trim();
