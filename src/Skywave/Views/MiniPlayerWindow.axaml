@@ -1,0 +1,90 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Skywave.ViewModels"
+        x:Class="Skywave.Views.MiniPlayerWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Skywave"
+        Icon="/Assets/skywave.ico"
+        Width="380" Height="104"
+        CanResize="False"
+        Topmost="True"
+        ShowInTaskbar="False"
+        SystemDecorations="None"
+        WindowStartupLocation="Manual"
+        Background="#161B24">
+
+  <Window.Styles>
+    <Style Selector="Button.icon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </Window.Styles>
+
+  <Border BorderBrush="#2A3446" BorderThickness="1" Padding="12,10"
+          PointerPressed="OnPointerPressed">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="*,Auto">
+
+      <!-- Logo -->
+      <Border Grid.RowSpan="2" Width="56" Height="56" Margin="0,0,12,0"
+              VerticalAlignment="Center"
+              CornerRadius="8" ClipToBounds="True" Background="#1E2633">
+        <Panel>
+          <TextBlock Text="{Binding CurrentStation.Initial, FallbackValue='♪'}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                     FontSize="20" FontWeight="SemiBold" Foreground="#4FA3FF" />
+          <Border Background="#F2F4F8" Padding="4"
+                  IsVisible="{Binding CurrentStation.HasLogo, FallbackValue=False}">
+            <Image Source="{Binding CurrentStation.Logo, FallbackValue={x:Null}}" Stretch="Uniform" />
+          </Border>
+        </Panel>
+      </Border>
+
+      <!-- Station and song -->
+      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+        <TextBlock Text="{Binding CurrentStationName}"
+                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding NowPlaying}" Foreground="#4FA3FF" FontSize="12"
+                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding NowPlaying}"
+                   IsVisible="{Binding HasNowPlaying}" />
+        <TextBlock Text="{Binding PlaybackLabel}" Foreground="#8A94A6" FontSize="12"
+                   TextTrimming="CharacterEllipsis"
+                   IsVisible="{Binding !HasNowPlaying}" />
+      </StackPanel>
+
+      <!-- Volume -->
+      <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="Auto,*" Margin="0,2,0,0">
+        <PathIcon Width="12" Height="12" Foreground="#8A94A6" VerticalAlignment="Center"
+                  Data="M3,9 L7,9 L12,4 L12,20 L7,15 L3,15 Z" />
+        <Slider Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center"
+                Minimum="0" Maximum="100"
+                Value="{Binding Volume}" />
+      </Grid>
+
+      <!-- Play / stop -->
+      <Button Grid.Column="2" Grid.RowSpan="2" Classes="accent" Margin="10,0,4,0"
+              Width="40" Height="40" CornerRadius="20" Padding="0"
+              VerticalAlignment="Center"
+              HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+              Command="{Binding TogglePlaybackCommand}">
+        <Panel>
+          <PathIcon Width="14" Height="14"
+                    Data="M8,5 L19,12 L8,19 Z"
+                    IsVisible="{Binding !IsPlaying}" />
+          <PathIcon Width="12" Height="12"
+                    Data="M7,7 L17,7 L17,17 L7,17 Z"
+                    IsVisible="{Binding IsPlaying}" />
+        </Panel>
+      </Button>
+
+      <!-- Back to the full window -->
+      <Button Grid.Column="3" Grid.RowSpan="2" Classes="icon"
+              Command="{Binding OpenMainWindowCommand}"
+              ToolTip.Tip="{Binding Text.OpenFullPlayer}">
+        <PathIcon Width="16" Height="16" Foreground="#8A94A6"
+                  Data="M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z" />
+      </Button>
+    </Grid>
+  </Border>
+</Window>

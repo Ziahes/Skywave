@@ -11,6 +11,16 @@ public sealed class AppSettings
 
     /// <summary>When true, closing the window keeps Skywave playing in the system tray.</summary>
     public bool CloseToTray { get; set; } = true;
+
+    /// <summary>LibVLC equalizer preset index, or -1 when the equalizer is off.</summary>
+    public int EqualizerPreset { get; set; } = -1;
+
+    /// <summary>Show a notice when the song changes while the main window is hidden.</summary>
+    public bool ShowSongNotifications { get; set; } = true;
+
+    /// <summary>Last position of the mini player on screen, in pixels.</summary>
+    public int? MiniPlayerX { get; set; }
+    public int? MiniPlayerY { get; set; }
 }
 
 /// <summary>

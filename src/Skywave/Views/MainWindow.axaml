@@ -16,6 +16,7 @@
     <StreamGeometry x:Key="HeartOutline">M16.5,3c-1.74,0-3.41,0.81-4.5,2.09C10.91,3.81,9.24,3,7.5,3C4.42,3,2,5.42,2,8.5c0,3.78,3.4,6.86,8.55,11.54L12,21.35l1.45-1.32C18.6,15.36,22,12.28,22,8.5C22,5.42,19.58,3,16.5,3z M12.1,18.55l-0.1,0.1l-0.1-0.1C7.14,14.24,4,11.39,4,8.5C4,6.5,5.5,5,7.5,5c1.54,0,3.04,0.99,3.57,2.36h1.87C13.46,5.99,14.96,5,16.5,5c2,0,3.5,1.5,3.5,3.5C20,11.39,16.86,14.24,12.1,18.55z</StreamGeometry>
     <SolidColorBrush x:Key="FavoriteBrush" Color="#FF6B8A" />
     <StreamGeometry x:Key="CopyIcon">M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z</StreamGeometry>
+    <StreamGeometry x:Key="MiniPlayerIcon">M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z</StreamGeometry>
     <StreamGeometry x:Key="SearchIcon">M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z</StreamGeometry>
   </Window.Resources>
 
@@ -67,8 +68,17 @@
                               ItemsSource="{Binding LanguageNames}"
                               SelectedIndex="{Binding LanguageIndex}" />
                   </StackPanel>
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Text.Equalizer}" FontSize="12" Foreground="#8A94A6" />
+                    <ComboBox HorizontalAlignment="Stretch" MaxDropDownHeight="320"
+                              ItemsSource="{Binding EqualizerNames}"
+                              SelectedIndex="{Binding EqualizerIndex}" />
+                  </StackPanel>
                   <CheckBox IsChecked="{Binding CloseToTray}">
                     <TextBlock Text="{Binding Text.CloseToTray}" TextWrapping="Wrap" />
+                  </CheckBox>
+                  <CheckBox IsChecked="{Binding ShowSongNotifications}">
+                    <TextBlock Text="{Binding Text.SongNotifications}" TextWrapping="Wrap" />
                   </CheckBox>
                   <StackPanel Spacing="4">
                     <TextBlock Text="{Binding Text.Shortcuts}" FontSize="12" Foreground="#8A94A6" />
@@ -206,7 +216,7 @@
     <!-- Player -->
     <Border Grid.Row="2" Padding="20,12"
             Background="#161B24" BorderBrush="#222A36" BorderThickness="0,1,0,0">
-      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto">
         <Button Grid.Column="0" Classes="accent"
                 Width="44" Height="44" CornerRadius="22" Padding="0"
                 HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
@@ -272,7 +282,13 @@
           </Panel>
         </Button>
 
-        <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+        <Button Grid.Column="4" Classes="icon" Margin="0,0,12,0"
+                Command="{Binding OpenMiniPlayerCommand}"
+                ToolTip.Tip="{Binding Text.MiniPlayer}">
+          <PathIcon Width="18" Height="18" Foreground="#8A94A6" Data="{StaticResource MiniPlayerIcon}" />
+        </Button>
+
+        <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
           <PathIcon Width="16" Height="16" Foreground="#8A94A6"
                     Data="M3,9 L7,9 L12,4 L12,20 L7,15 L3,15 Z" />
           <Slider Width="140" VerticalAlignment="Center"

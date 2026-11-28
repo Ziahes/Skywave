@@ -29,6 +29,10 @@ so you can find a station by name, country or genre and start listening in secon
 - 🗔 **Lives in the tray**: keeps playing when you close the window, with controls from the tray icon.
 - 🔁 **Automatic reconnection** when a station drops.
 - ⌨️ **Keyboard shortcuts** for playback, search, favorites, tabs and volume.
+- 🎹 **Media keys**: play, stop and skip between favorites from your keyboard, even in the background.
+- 🔔 **Song notices**: a small card announces each new song while Skywave is hidden.
+- 🪟 **Mini player**: a compact, always-on-top window with the station, song, play and volume.
+- 🎚️ **Equalizer** with presets like Pop, Rock, Classical or Full bass.
 - 🔊 **Volume control** that Skywave remembers between sessions.
 - 🌍 **Bilingual**: English and Spanish interface, switchable instantly from Settings.
 - 🌙 **Clean dark interface**, built with Avalonia.
@@ -37,6 +41,8 @@ so you can find a station by name, country or genre and start listening in secon
 
 Get it from the [Releases](https://github.com/Ziahes/Skywave/releases/latest) page. No .NET installation required.
 
+- **Installer** (`Skywave-Setup-…-win-x64.exe`, recommended): adds Skywave to the Start menu, can create a
+  desktop shortcut and can be uninstalled from Windows Settings.
 - **Portable** (`Skywave-…-win-x64.zip`): extract it anywhere and run `Skywave.exe`.
 
 Requires Windows 10 or 11 (64-bit).
@@ -61,18 +67,25 @@ dotnet publish src/Skywave -c Release -r win-x64 --self-contained true -p:Publis
 
 The `libvlc` folder next to `Skywave.exe` contains the audio engine and must be shipped with it.
 
+To build the installer, publish first and then compile the script with [Inno Setup 6](https://jrsoftware.org/isinfo.php):
+
+```bash
+ISCC.exe installer/skywave.iss
+```
+
 ## 📁 Project structure
 
 ```
 Skywave/
-└─ src/
-   └─ Skywave/            Avalonia app (MVVM)
-      ├─ Localization/    English and Spanish texts
-      ├─ Models/
-      ├─ Services/        Radio Browser client, audio player and settings
-      ├─ ViewModels/
-      ├─ Views/
-      └─ Assets/
+├─ src/
+│  └─ Skywave/            Avalonia app (MVVM)
+│     ├─ Localization/    English and Spanish texts
+│     ├─ Models/
+│     ├─ Services/        Radio Browser client, audio player, media keys and settings
+│     ├─ ViewModels/
+│     ├─ Views/           Main window, mini player and song notice
+│     └─ Assets/
+└─ installer/             Windows installer script (Inno Setup)
 ```
 
 - **Adding or fixing texts**: edit `src/Skywave/Localization/UiText.cs` (same text in both languages).

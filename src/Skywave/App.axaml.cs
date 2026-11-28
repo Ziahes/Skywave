@@ -4,6 +4,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform;
+using Avalonia.Threading;
+using Skywave.Models;
+using Skywave.Services;
 using Skywave.ViewModels;
 using Skywave.Views;
 
@@ -15,6 +18,10 @@ public partial class App : Application
 
     private MainWindowViewModel? _viewModel;
     private MainWindow? _window;
+    private MiniPlayerWindow? _miniPlayer;
+    private SongNotificationWindow? _notification;
+    private MediaKeyListener? _mediaKeys;
+    private NativeMenuItem? _miniItem;
     private TrayIcon? _trayIcon;
     private NativeMenuItem? _showItem;
     private NativeMenuItem? _playItem;
@@ -36,11 +43,22 @@ public partial class App : Application
             };
             desktop.MainWindow = _window;
 
+            viewModel.MiniPlayerRequested += (_, _) => ShowMiniPlayer();
+            viewModel.MainWindowRequested += (_, _) => ShowWindow();
+            viewModel.SongStarted += (_, song) => ShowSongNotification(song);
+
+            if (OperatingSystem.IsWindows())
+            {
+                _mediaKeys = new MediaKeyListener();
+                _mediaKeys.KeyPressed += (_, key) => Dispatcher.UIThread.Post(() => viewModel.HandleMediaKey(key));
+            }
+
             CreateTrayIcon(desktop);
 
             desktop.Exit += (_, _) =>
             {
                 _trayIcon?.Dispose();
+                _mediaKeys?.Dispose();
                 viewModel.Dispose();
             };
         }
@@ -53,6 +71,9 @@ public partial class App : Application
         _showItem = new NativeMenuItem();
         _showItem.Click += (_, _) => ShowWindow();
 
+        _miniItem = new NativeMenuItem();
+        _miniItem.Click += (_, _) => ShowMiniPlayer();
+
         _playItem = new NativeMenuItem();
         _playItem.Click += (_, _) => _viewModel?.TogglePlaybackCommand.Execute(null);
 
@@ -61,6 +82,7 @@ public partial class App : Application
 
         var menu = new NativeMenu();
         menu.Items.Add(_showItem);
+        menu.Items.Add(_miniItem);
         menu.Items.Add(_playItem);
         menu.Items.Add(new NativeMenuItemSeparator());
         menu.Items.Add(_exitItem);
@@ -100,6 +122,7 @@ public partial class App : Application
 
         var text = _viewModel.Text;
         _showItem!.Header = text.TrayShow;
+        _miniItem!.Header = text.MiniPlayer;
         _playItem!.Header = _viewModel.IsPlaying ? text.TrayStop : text.TrayPlay;
         _playItem.IsEnabled = _viewModel.HasCurrentStation;
         _exitItem!.Header = text.TrayExit;
@@ -115,10 +138,107 @@ public partial class App : Application
         _trayIcon.ToolTipText = tooltip.Length > MaxTooltipLength ? tooltip[..(MaxTooltipLength - 1)] + "…" : tooltip;
     }
 
+    private void ShowMiniPlayer()
+    {
+        if (_viewModel is not { } viewModel)
+            return;
+
+        if (_miniPlayer is null)
+        {
+            _miniPlayer = new MiniPlayerWindow { DataContext = viewModel };
+            _miniPlayer.Position = InitialMiniPlayerPosition(_miniPlayer);
+            _miniPlayer.PositionChanged += (_, e) =>
+            {
+                viewModel.MiniPlayerX = e.Point.X;
+                viewModel.MiniPlayerY = e.Point.Y;
+            };
+        }
+
+        _window?.Hide();
+        _miniPlayer.Show();
+        _miniPlayer.Activate();
+    }
+
+    private void ShowSongNotification(SongEntry song)
+    {
+        if (_viewModel is not { ShowSongNotifications: true } viewModel)
+            return;
+
+        // Only when the main window is out of sight.
+        if (_window is { IsVisible: true } && _window.WindowState != WindowState.Minimized)
+            return;
+
+        if (_notification is null)
+        {
+            _notification = new SongNotificationWindow();
+            _notification.Clicked += (_, _) => ShowWindow();
+        }
+
+        var station = viewModel.CurrentStation;
+        var content = new SongNotification(
+            viewModel.Text.NowPlayingHeader,
+            song.Title,
+            song.StationName,
+            station?.Logo,
+            station?.Initial ?? "♪");
+
+        _notification.ShowSong(content, NotificationPosition(_notification));
+    }
+
+    private PixelPoint NotificationPosition(Window notification)
+    {
+        var screen = notification.Screens.Primary ?? notification.Screens.All.FirstOrDefault();
+        if (screen is null)
+            return new PixelPoint(100, 100);
+
+        var area = screen.WorkingArea;
+        var width = (int)(notification.Width * screen.Scaling);
+        var height = (int)(notification.Height * screen.Scaling);
+        var margin = (int)(16 * screen.Scaling);
+
+        // Sit just above the mini player when it is open, so they never overlap.
+        if (_miniPlayer is { IsVisible: true } mini)
+        {
+            var miniWidth = (int)(mini.Width * screen.Scaling);
+            var x = mini.Position.X + miniWidth - width;
+            var y = mini.Position.Y - height - margin / 2;
+            if (y < area.Y)
+                y = mini.Position.Y + (int)(mini.Height * screen.Scaling) + margin / 2;
+
+            return new PixelPoint(Math.Max(area.X, x), y);
+        }
+
+        return new PixelPoint(area.Right - width - margin, area.Bottom - height - margin);
+    }
+
+    private PixelPoint InitialMiniPlayerPosition(Window miniPlayer)
+    {
+        if (_viewModel?.MiniPlayerX is { } x && _viewModel.MiniPlayerY is { } y)
+        {
+            var saved = new PixelPoint(x, y);
+            if (miniPlayer.Screens.All.Any(s => s.WorkingArea.Contains(saved)))
+                return saved;
+        }
+
+        // First time, or the saved spot is on a screen that is gone: bottom-right corner.
+        var screen = miniPlayer.Screens.Primary ?? miniPlayer.Screens.All.FirstOrDefault();
+        if (screen is null)
+            return new PixelPoint(100, 100);
+
+        var area = screen.WorkingArea;
+        var width = (int)(miniPlayer.Width * screen.Scaling);
+        var height = (int)(miniPlayer.Height * screen.Scaling);
+        var margin = (int)(16 * screen.Scaling);
+
+        return new PixelPoint(area.Right - width - margin, area.Bottom - height - margin);
+    }
+
     private void ShowWindow()
     {
         if (_window is null)
             return;
+
+        _miniPlayer?.Hide();
 
         _window.Show();
         if (_window.WindowState == WindowState.Minimized)

@@ -66,6 +66,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string? _nowPlaying;
     [ObservableProperty] private bool _closeToTray = true;
     [ObservableProperty] private string? _toast;
+    [ObservableProperty] private int _equalizerIndex;
+    [ObservableProperty] private bool _showSongNotifications = true;
+    private int _appliedEqualizerIndex;
 
     public MainWindowViewModel()
     {
@@ -76,6 +79,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         RebuildFilterOptions();
         Volume = Math.Clamp(settings.Volume, 0, 100);
         CloseToTray = settings.CloseToTray;
+        ShowSongNotifications = settings.ShowSongNotifications;
+        MiniPlayerX = settings.MiniPlayerX;
+        MiniPlayerY = settings.MiniPlayerY;
+        EqualizerIndex = Math.Clamp(settings.EqualizerPreset + 1, 0, _player.EqualizerPresetNames.Count);
         _player.Volume = (int)Math.Round(Volume);
 
         LoadLibrary();
@@ -117,6 +124,28 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     };
 
     public ObservableCollection<SongEntry> Songs { get; } = [];
+
+    /// <summary>Raised when a new song starts, after it is added to the song history.</summary>
+    public event EventHandler<SongEntry>? SongStarted;
+
+    /// <summary>Raised when the user asks for the mini player.</summary>
+    public event EventHandler? MiniPlayerRequested;
+
+    /// <summary>Raised when the user asks to go back to the full window.</summary>
+    public event EventHandler? MainWindowRequested;
+
+    /// <summary>Last mini player position, kept between sessions.</summary>
+    public int? MiniPlayerX { get; set; }
+    public int? MiniPlayerY { get; set; }
+
+    /// <summary>"Off" followed by the equalizer presets in the interface language.</summary>
+    public IReadOnlyList<string> EqualizerNames =>
+    [
+        Text.EqualizerOff,
+        .. Text.EqualizerPresets.Count == _player.EqualizerPresetNames.Count
+            ? Text.EqualizerPresets
+            : _player.EqualizerPresetNames,
+    ];
 
     /// <summary>Copies text to the clipboard. Set by the app, which owns the window.</summary>
     public Func<string, Task>? CopyText { get; set; }
@@ -190,8 +219,28 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             Text = UiText.All[value];
     }
 
+    partial void OnEqualizerIndexChanged(int value)
+    {
+        // Swapping the preset names can make the dropdown clear its selection for a moment.
+        if (value < 0)
+        {
+            Dispatcher.UIThread.Post(() => EqualizerIndex = _appliedEqualizerIndex);
+            return;
+        }
+
+        _appliedEqualizerIndex = value;
+        _player.SetEqualizerPreset(value - 1);
+    }
+
+    [RelayCommand]
+    private void OpenMiniPlayer() => MiniPlayerRequested?.Invoke(this, EventArgs.Empty);
+
+    [RelayCommand]
+    private void OpenMainWindow() => MainWindowRequested?.Invoke(this, EventArgs.Empty);
+
     partial void OnTextChanged(UiText value)
     {
+        OnPropertyChanged(nameof(EqualizerNames));
         ApplyCulture();
         RebuildFilterOptions();
         OnPropertyChanged(nameof(StatusText));
@@ -222,11 +271,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (Songs.Count > 0 && Songs[0].Title == value && Songs[0].StationName == station.DisplayName)
             return;
 
-        Songs.Insert(0, new SongEntry { Title = value, StationName = station.DisplayName, PlayedAt = DateTime.UtcNow });
+        var song = new SongEntry { Title = value, StationName = station.DisplayName, PlayedAt = DateTime.UtcNow };
+        Songs.Insert(0, song);
         while (Songs.Count > MaxSongs)
             Songs.RemoveAt(Songs.Count - 1);
 
         SaveLibrary();
+        SongStarted?.Invoke(this, song);
     }
 
     partial void OnToastChanged(string? value) => OnPropertyChanged(nameof(HasToast));
@@ -257,6 +308,44 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     public void ChangeVolume(int delta) => Volume = Math.Clamp(Volume + delta, 0, 100);
+
+    public void HandleMediaKey(MediaKey key)
+    {
+        switch (key)
+        {
+            case MediaKey.PlayPause:
+                TogglePlayback();
+                break;
+            case MediaKey.Stop when IsPlaying:
+                StopPlayback();
+                break;
+            case MediaKey.Next:
+                PlayAdjacentFavorite(1);
+                break;
+            case MediaKey.Previous:
+                PlayAdjacentFavorite(-1);
+                break;
+        }
+    }
+
+    private void PlayAdjacentFavorite(int direction)
+    {
+        if (Favorites.Count == 0)
+            return;
+
+        var index = -1;
+        for (var i = 0; i < Favorites.Count; i++)
+        {
+            if (Favorites[i].StationUuid == CurrentStation?.StationUuid)
+            {
+                index = i;
+                break;
+            }
+        }
+
+        var next = index < 0 ? 0 : (index + direction + Favorites.Count) % Favorites.Count;
+        Play(Favorites[next]);
+    }
 
     [RelayCommand]
     private async Task CopySongAsync(string? title)
@@ -653,7 +742,16 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _toastTimer?.Dispose();
         _wantsPlayback = false;
         CancelReconnect();
-        SettingsStore.Save(new AppSettings { Volume = Volume, Language = Text.Code, CloseToTray = CloseToTray });
+        SettingsStore.Save(new AppSettings
+        {
+            Volume = Volume,
+            Language = Text.Code,
+            CloseToTray = CloseToTray,
+            ShowSongNotifications = ShowSongNotifications,
+            EqualizerPreset = _appliedEqualizerIndex - 1,
+            MiniPlayerX = MiniPlayerX,
+            MiniPlayerY = MiniPlayerY,
+        });
         SaveLibrary();
         _searchCts?.Cancel();
         _searchCts?.Dispose();

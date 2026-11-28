@@ -56,6 +56,14 @@ public sealed class UiText
     public required string Shortcuts { get; init; }
     public required string ShortcutsHelp { get; init; }
 
+    public required string Equalizer { get; init; }
+    public required string EqualizerOff { get; init; }
+    public required IReadOnlyList<string> EqualizerPresets { get; init; }
+    public required string MiniPlayer { get; init; }
+    public required string OpenFullPlayer { get; init; }
+    public required string SongNotifications { get; init; }
+    public required string NowPlayingHeader { get; init; }
+
     public static UiText English { get; } = new()
     {
         Code = "en",
@@ -99,8 +107,20 @@ public sealed class UiText
         SearchYouTube = "Search on YouTube",
         SearchSpotify = "Search on Spotify",
         SongCopied = "Song copied",
+        Equalizer = "Equalizer",
+        EqualizerOff = "Off",
+        EqualizerPresets =
+        [
+            "Flat", "Classical", "Club", "Dance", "Full bass", "Full bass and treble", "Full treble",
+            "Headphones", "Large hall", "Live", "Party", "Pop", "Reggae", "Rock", "Ska", "Soft",
+            "Soft rock", "Techno",
+        ],
+        MiniPlayer = "Mini player",
+        OpenFullPlayer = "Open Skywave",
+        SongNotifications = "Show a notice when the song changes while the window is hidden",
+        NowPlayingHeader = "Now playing",
         Shortcuts = "Keyboard shortcuts",
-        ShortcutsHelp = "Space · Play / stop\nCtrl+F · Search\nCtrl+D · Favorite the current station\nCtrl+1…4 · Switch tabs\nCtrl+↑ / Ctrl+↓ · Volume\nCtrl+Shift+C · Copy the song",
+        ShortcutsHelp = "Space · Play / stop\nCtrl+F · Search\nCtrl+D · Favorite the current station\nCtrl+1…4 · Switch tabs\nCtrl+↑ / Ctrl+↓ · Volume\nCtrl+Shift+C · Copy the song\nMedia keys · Play / stop, next / previous favorite",
     };
 
     public static UiText Spanish { get; } = new()
@@ -146,8 +166,20 @@ public sealed class UiText
         SearchYouTube = "Buscar en YouTube",
         SearchSpotify = "Buscar en Spotify",
         SongCopied = "Canción copiada",
+        Equalizer = "Ecualizador",
+        EqualizerOff = "Desactivado",
+        EqualizerPresets =
+        [
+            "Plano", "Clásica", "Club", "Dance", "Graves potentes", "Graves y agudos", "Agudos potentes",
+            "Auriculares", "Sala grande", "En directo", "Fiesta", "Pop", "Reggae", "Rock", "Ska", "Suave",
+            "Rock suave", "Techno",
+        ],
+        MiniPlayer = "Mini reproductor",
+        OpenFullPlayer = "Abrir Skywave",
+        SongNotifications = "Avisar cuando cambia la canción con la ventana oculta",
+        NowPlayingHeader = "Ahora suena",
         Shortcuts = "Atajos de teclado",
-        ShortcutsHelp = "Espacio · Reproducir / detener\nCtrl+F · Buscar\nCtrl+D · Favorita la emisora actual\nCtrl+1…4 · Cambiar de pestaña\nCtrl+↑ / Ctrl+↓ · Volumen\nCtrl+Shift+C · Copiar la canción",
+        ShortcutsHelp = "Espacio · Reproducir / detener\nCtrl+F · Buscar\nCtrl+D · Favorita la emisora actual\nCtrl+1…4 · Cambiar de pestaña\nCtrl+↑ / Ctrl+↓ · Volumen\nCtrl+Shift+C · Copiar la canción\nTeclas multimedia · Reproducir / detener, favorita siguiente / anterior",
     };
 
     public static IReadOnlyList<UiText> All { get; } = [English, Spanish];

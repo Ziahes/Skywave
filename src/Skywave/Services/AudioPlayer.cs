@@ -23,6 +23,7 @@ public sealed class AudioPlayer : IDisposable
     private string? _lastNowPlaying;
     private volatile bool _disposed;
     private int _volume = 70;
+    private Equalizer? _equalizer;
 
     public event EventHandler<PlaybackState>? StateChanged;
 
@@ -46,8 +47,35 @@ public sealed class AudioPlayer : IDisposable
         _player.EndReached += (_, _) => Raise(PlaybackState.Stopped);
         _player.EncounteredError += (_, _) => Raise(PlaybackState.Error);
 
+        using (var probe = new Equalizer())
+        {
+            EqualizerPresetNames = Enumerable.Range(0, (int)probe.PresetCount)
+                .Select(i => probe.PresetName((uint)i) ?? $"Preset {i + 1}")
+                .ToList();
+        }
+
         // Not every stream raises LibVLC's meta event reliably, so also check the title periodically.
         _nowPlayingTimer = new Timer(_ => CheckNowPlaying(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
+    }
+
+    /// <summary>LibVLC's built-in equalizer presets, in English.</summary>
+    public IReadOnlyList<string> EqualizerPresetNames { get; }
+
+    /// <summary>Applies one of LibVLC's equalizer presets, or turns the equalizer off with a negative index.</summary>
+    public void SetEqualizerPreset(int index)
+    {
+        if (index < 0 || index >= EqualizerPresetNames.Count)
+        {
+            _player.UnsetEqualizer();
+            _equalizer?.Dispose();
+            _equalizer = null;
+            return;
+        }
+
+        var equalizer = new Equalizer((uint)index);
+        _player.SetEqualizer(equalizer);
+        _equalizer?.Dispose();
+        _equalizer = equalizer;
     }
 
     public int Volume
@@ -137,6 +165,7 @@ public sealed class AudioPlayer : IDisposable
         _nowPlayingTimer.Dispose();
         _player.Stop();
         _player.Dispose();
+        _equalizer?.Dispose();
         lock (_nowPlayingLock)
         {
             if (_media is not null)

@@ -26,4 +26,21 @@
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.21" />
   </ItemGroup>
 
+  <!--
+    LibVLC must stay in the libvlc folder next to Skywave.exe: if it is packed into the single-file
+    executable, LibVLCSharp cannot find it and Skywave closes on launch. Only the 64-bit engine is
+    shipped, without the .lib files meant for developers.
+  -->
+  <Target Name="PrepareLibVlcForPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_SkywaveUnneededVlcFile Include="@(ResolvedFileToPublish)"
+                               Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('libvlc')) And ($([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('win-x86')) Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').EndsWith('.lib')))" />
+      <ResolvedFileToPublish Remove="@(_SkywaveUnneededVlcFile)" />
+
+      <ResolvedFileToPublish Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('libvlc'))">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
 </Project>

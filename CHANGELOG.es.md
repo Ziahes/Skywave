@@ -9,6 +9,30 @@ Todos los cambios importantes de Skywave se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [versionado semántico](https://semver.org/lang/es/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-11-28
+
+Skywave en tu escritorio, y un instalador de verdad.
+
+### Añadido
+
+- **Instalador para Windows**: acceso en el menú Inicio, acceso opcional en el escritorio, abrir al
+  terminar y desinstalación desde la Configuración de Windows, que pregunta antes de borrar tus
+  favoritas y ajustes.
+- **Mini reproductor**: una ventana compacta y siempre encima con el logo de la emisora, la canción,
+  play/stop y volumen. Se puede arrastrar a cualquier sitio y recuerda su posición. Se abre desde el
+  reproductor o desde la bandeja.
+- **Teclas multimedia**: Reproducir/Pausa y Detener controlan la reproducción, y Siguiente/Anterior
+  cambian entre tus favoritas, incluso con Skywave oculto.
+- **Avisos de canción**: con la ventana principal oculta, una pequeña tarjeta muestra cada canción
+  nueva unos segundos. Al pulsarla se abre Skywave, y se puede desactivar en Ajustes.
+- **Ecualizador** con los ajustes predefinidos de LibVLC, traducidos y recordados entre sesiones.
+
+### Corregido
+
+- La versión portable se cerraba al abrirla: el motor de audio iba metido dentro de `Skywave.exe`,
+  donde no se encontraba. Ahora va en la carpeta `libvlc`, sin los archivos de 32 bits que nunca se
+  usaban.
+
 ## [0.3.0] - 2026-11-28
 
 Skywave sigue sonando en segundo plano.
@@ -70,6 +94,7 @@ Primera versión de Skywave.
 - Fijado `Tmds.DBus.Protocol` en 0.21.3 para evitar la vulnerabilidad
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
 
+[0.4.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.1.0

@@ -9,6 +9,27 @@ All notable changes to Skywave are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-11-28
+
+Skywave on your desktop, and a proper installer.
+
+### Added
+
+- **Windows installer**: Start menu entry, optional desktop shortcut, launch at the end and
+  uninstall from Windows Settings, which asks before deleting your favorites and settings.
+- **Mini player**: a compact, always-on-top window with the station logo, song, play/stop and
+  volume. It can be dragged anywhere and remembers its position. Open it from the player or the tray.
+- **Media keys**: Play/Pause and Stop control playback, and Next/Previous switch between favorites,
+  even while Skywave is hidden.
+- **Song notices**: when the main window is hidden, a small card shows each new song for a few
+  seconds. Clicking it opens Skywave, and it can be turned off in Settings.
+- **Equalizer** with LibVLC's presets, translated and remembered between sessions.
+
+### Fixed
+
+- The portable version closed on launch: the audio engine was packed inside `Skywave.exe`, where it
+  could not be found. It now ships in the `libvlc` folder, without the 32-bit files it never used.
+
 ## [0.3.0] - 2026-11-28
 
 Skywave keeps playing in the background.
@@ -68,6 +89,7 @@ Skywave's first release.
 - Pinned `Tmds.DBus.Protocol` to 0.21.3 to avoid the vulnerability
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) inherited from Avalonia.
 
+[0.4.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.1.0

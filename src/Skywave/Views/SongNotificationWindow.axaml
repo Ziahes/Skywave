@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:Skywave.Views"
+        x:Class="Skywave.Views.SongNotificationWindow"
+        x:DataType="v:SongNotification"
+        Title="Skywave"
+        Icon="/Assets/skywave.ico"
+        Width="340" Height="84"
+        CanResize="False"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        SystemDecorations="None"
+        WindowStartupLocation="Manual"
+        Background="#161B24">
+
+  <Border BorderBrush="#2A3446" BorderThickness="1" Padding="12,10" Cursor="Hand"
+          PointerPressed="OnPointerPressed">
+    <Grid ColumnDefinitions="Auto,*">
+      <Border Width="56" Height="56" Margin="0,0,12,0" VerticalAlignment="Center"
+              CornerRadius="8" ClipToBounds="True" Background="#1E2633">
+        <Panel>
+          <TextBlock Text="{Binding Initial}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                     FontSize="20" FontWeight="SemiBold" Foreground="#4FA3FF"
+                     IsVisible="{Binding !HasLogo}" />
+          <Border Background="#F2F4F8" Padding="4" IsVisible="{Binding HasLogo}">
+            <Image Source="{Binding Logo}" Stretch="Uniform" />
+          </Border>
+        </Panel>
+      </Border>
+
+      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+        <TextBlock Text="{Binding Header}" FontSize="11" Foreground="#8A94A6" />
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="#4FA3FF"
+                   TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{Binding StationName}" FontSize="12" Foreground="#8A94A6"
+                   TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>
