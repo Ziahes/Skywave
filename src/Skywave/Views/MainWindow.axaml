@@ -1,0 +1,134 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Skywave.ViewModels"
+        xmlns:m="using:Skywave.Models"
+        x:Class="Skywave.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Skywave"
+        Icon="/Assets/skywave.ico"
+        Width="960" Height="640"
+        MinWidth="680" MinHeight="440"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F1218">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <!-- Search -->
+    <Border Grid.Row="0" Padding="20,18,20,10">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="2*,*,*,Auto,Auto">
+          <TextBox Grid.Column="0" Margin="0,0,8,0"
+                   Watermark="{Binding Text.SearchNameHint}"
+                   Text="{Binding SearchName}" />
+          <TextBox Grid.Column="1" Margin="0,0,8,0"
+                   Watermark="{Binding Text.SearchCountryHint}"
+                   Text="{Binding SearchCountry}" />
+          <TextBox Grid.Column="2" Margin="0,0,8,0"
+                   Watermark="{Binding Text.SearchGenreHint}"
+                   Text="{Binding SearchTag}" />
+          <Button Grid.Column="3" Classes="accent" Padding="20,6"
+                  Content="{Binding Text.SearchButton}" IsDefault="True"
+                  Command="{Binding SearchCommand}" />
+          <Button Grid.Column="4" Margin="8,0,0,0" Padding="8"
+                  VerticalAlignment="Stretch"
+                  ToolTip.Tip="{Binding Text.Settings}">
+            <PathIcon Width="18" Height="18" Data="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="240" Spacing="10">
+                  <TextBlock Text="{Binding Text.Settings}" FontSize="16" FontWeight="SemiBold" />
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Text.Language}" FontSize="12" Foreground="#8A94A6" />
+                    <ComboBox HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding LanguageNames}"
+                              SelectedIndex="{Binding LanguageIndex}" />
+                  </StackPanel>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
+        <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="#8A94A6" />
+      </StackPanel>
+    </Border>
+
+    <!-- Results -->
+    <ProgressBar Grid.Row="1" VerticalAlignment="Top" Margin="20,0"
+                 Height="2" MinHeight="2"
+                 IsIndeterminate="True"
+                 IsVisible="{Binding IsSearching}" />
+
+    <TextBlock Grid.Row="1"
+               HorizontalAlignment="Center" VerticalAlignment="Center"
+               Foreground="#5C6678"
+               Text="{Binding Text.EmptyHint}"
+               IsVisible="{Binding !HasStations}" />
+
+    <ListBox Grid.Row="1" Margin="12,6,12,8"
+             Background="Transparent"
+             ItemsSource="{Binding Stations}"
+             SelectedItem="{Binding SelectedStation}"
+             DoubleTapped="OnStationDoubleTapped">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="m:Station">
+          <Grid ColumnDefinitions="Auto,*" Margin="2,4">
+            <Border Width="40" Height="40" Margin="0,0,12,0"
+                    CornerRadius="8" Background="#1E2633">
+              <TextBlock Text="{Binding Initial}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         FontWeight="SemiBold" Foreground="#4FA3FF" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{Binding DisplayName}"
+                         FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Subtitle}"
+                         FontSize="12" Foreground="#8A94A6" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <!-- Player -->
+    <Border Grid.Row="2" Padding="20,12"
+            Background="#161B24" BorderBrush="#222A36" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Button Grid.Column="0" Classes="accent"
+                Width="44" Height="44" CornerRadius="22" Padding="0"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                Command="{Binding TogglePlaybackCommand}">
+          <Panel>
+            <PathIcon Width="16" Height="16"
+                      Data="M8,5 L19,12 L8,19 Z"
+                      IsVisible="{Binding !IsPlaying}" />
+            <PathIcon Width="14" Height="14"
+                      Data="M7,7 L17,7 L17,17 L7,17 Z"
+                      IsVisible="{Binding IsPlaying}" />
+          </Panel>
+        </Button>
+
+        <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{Binding CurrentStationName}"
+                     FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasNowPlaying}">
+            <PathIcon Width="12" Height="12" Foreground="#4FA3FF" VerticalAlignment="Center"
+                      Data="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+            <TextBlock Text="{Binding NowPlaying}" Foreground="#4FA3FF"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding NowPlaying}" />
+          </StackPanel>
+          <TextBlock Text="{Binding PlaybackLabel}"
+                     FontSize="12" Foreground="#8A94A6" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+          <PathIcon Width="16" Height="16" Foreground="#8A94A6"
+                    Data="M3,9 L7,9 L12,4 L12,20 L7,15 L3,15 Z" />
+          <Slider Width="140" VerticalAlignment="Center"
+                  Minimum="0" Maximum="100"
+                  Value="{Binding Volume}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+  </Grid>
+</Window>

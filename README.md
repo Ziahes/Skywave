@@ -1,0 +1,91 @@
+<p align="center">
+  <b>English</b> · <a href="README.es.md">Español</a>
+</p>
+
+<p align="center">
+  <img src="src/Skywave/Assets/skywave.svg" alt="Skywave" width="140" />
+</p>
+
+<h1 align="center">SKYWAVE</h1>
+<p align="center"><b>Internet radio for your desktop.</b><br/>Thousands of stations. One double-click away.</p>
+
+---
+
+Skywave is a desktop app for listening to **internet radio stations from all over the world**.
+It searches the free, community-driven [Radio Browser](https://www.radio-browser.info) catalog,
+so you can find a station by name, country or genre and start listening in seconds.
+
+## ✨ Features
+
+- 🔎 **Station search** by name, country and genre.
+- 🔥 **Popular stations on launch**, so there is always something to listen to.
+- 🎵 **Now playing**: shows the current song (or whatever the station sends) as it changes.
+- 🔊 **Volume control** that Skywave remembers between sessions.
+- 🌍 **Bilingual**: English and Spanish interface, switchable instantly from Settings.
+- 🌙 **Clean dark interface**, built with Avalonia.
+
+## 📥 Download
+
+Get it from the [Releases](https://github.com/Ziahes/Skywave/releases/latest) page. No .NET installation required.
+
+- **Portable** (`Skywave-…-win-x64.zip`): extract it anywhere and run `Skywave.exe`.
+
+Requires Windows 10 or 11 (64-bit).
+
+## 🛠️ Build from source
+
+Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```bash
+git clone https://github.com/Ziahes/Skywave.git
+cd Skywave
+dotnet run --project src/Skywave
+```
+
+You can also open `Skywave.slnx` in Visual Studio 2022/2026 or Rider.
+
+To build the portable Windows version:
+
+```bash
+dotnet publish src/Skywave -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish/win-x64
+```
+
+The `libvlc` folder next to `Skywave.exe` contains the audio engine and must be shipped with it.
+
+## 📁 Project structure
+
+```
+Skywave/
+└─ src/
+   └─ Skywave/            Avalonia app (MVVM)
+      ├─ Localization/    English and Spanish texts
+      ├─ Models/
+      ├─ Services/        Radio Browser client, audio player and settings
+      ├─ ViewModels/
+      ├─ Views/
+      └─ Assets/
+```
+
+- **Adding or fixing texts**: edit `src/Skywave/Localization/UiText.cs` (same text in both languages).
+
+## 💾 Where data is stored
+
+- Windows: `%APPDATA%\Skywave\`
+
+Inside you will find `settings.json`, with your volume and language.
+
+## 🙌 Credits
+
+- Station catalog by [Radio Browser](https://www.radio-browser.info), a free community project.
+- Audio playback by [LibVLC](https://www.videolan.org/vlc/libvlc.html) through [LibVLCSharp](https://code.videolan.org/videolan/LibVLCSharp) (LGPL-2.1).
+- Interface built with [Avalonia](https://avaloniaui.net).
+
+## ☕ Support
+
+Skywave is free and open source. If it's useful to you and you'd like to support its development, you can buy me a coffee:
+
+[![Support Skywave on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Skywave-FF5E5B?logo=ko-fi&logoColor=white&style=for-the-badge)](https://ko-fi.com/ziahes)
+
+## 📜 License
+
+[MIT](LICENSE) · [Changelog](CHANGELOG.md)

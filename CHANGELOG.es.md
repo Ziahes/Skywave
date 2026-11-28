@@ -1,0 +1,33 @@
+<p align="center">
+  <a href="CHANGELOG.md">English</a> · <b>Español</b>
+</p>
+
+# Historial de cambios
+
+Todos los cambios importantes de Skywave se documentan en este archivo.
+
+El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
+y el proyecto sigue el [versionado semántico](https://semver.org/lang/es/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-11-28
+
+Primera versión de Skywave.
+
+### Añadido
+
+- **Búsqueda de emisoras** por nombre, país y género con el catálogo de Radio Browser, con cambio
+  automático entre sus servidores.
+- **Emisoras populares** que se cargan solas al abrir Skywave.
+- **Reproducción** de radio por internet con play/stop y control de volumen.
+- **Canción actual**: se muestra lo que suena cuando la emisora lo envía.
+- **Interfaz bilingüe** en inglés y español, que se cambia al momento desde Ajustes. La primera
+  vez, Skywave usa el idioma del sistema.
+- **Memoria de ajustes**: el volumen y el idioma se guardan entre sesiones.
+- Interfaz oscura e icono de Skywave.
+
+### Seguridad
+
+- Fijado `Tmds.DBus.Protocol` en 0.21.3 para evitar la vulnerabilidad
+  [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
+
+[0.1.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.1.0

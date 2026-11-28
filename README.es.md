@@ -1,0 +1,91 @@
+<p align="center">
+  <a href="README.md">English</a> · <b>Español</b>
+</p>
+
+<p align="center">
+  <img src="src/Skywave/Assets/skywave.svg" alt="Skywave" width="140" />
+</p>
+
+<h1 align="center">SKYWAVE</h1>
+<p align="center"><b>Radio por internet para tu escritorio.</b><br/>Miles de emisoras. A un doble clic.</p>
+
+---
+
+Skywave es una aplicación de escritorio para escuchar **emisoras de radio por internet de todo el mundo**.
+Busca en el catálogo libre de [Radio Browser](https://www.radio-browser.info), mantenido por la comunidad,
+así que puedes encontrar una emisora por nombre, país o género y empezar a escucharla en segundos.
+
+## ✨ Funciones
+
+- 🔎 **Búsqueda de emisoras** por nombre, país y género.
+- 🔥 **Emisoras populares al abrir**, para que siempre haya algo que escuchar.
+- 🎵 **Canción actual**: muestra lo que suena (o lo que envíe la emisora) a medida que cambia.
+- 🔊 **Control de volumen** que Skywave recuerda entre sesiones.
+- 🌍 **Bilingüe**: interfaz en inglés y español, que se cambia al momento desde Ajustes.
+- 🌙 **Interfaz oscura y limpia**, hecha con Avalonia.
+
+## 📥 Descarga
+
+Descárgalo desde la página de [Releases](https://github.com/Ziahes/Skywave/releases/latest). No necesita instalar .NET.
+
+- **Portable** (`Skywave-…-win-x64.zip`): descomprímelo donde quieras y ejecuta `Skywave.exe`.
+
+Necesita Windows 10 u 11 (64 bits).
+
+## 🛠️ Compilar desde el código
+
+Requisitos: [SDK de .NET 10](https://dotnet.microsoft.com/download).
+
+```bash
+git clone https://github.com/Ziahes/Skywave.git
+cd Skywave
+dotnet run --project src/Skywave
+```
+
+También puedes abrir `Skywave.slnx` en Visual Studio 2022/2026 o Rider.
+
+Para crear la versión portable de Windows:
+
+```bash
+dotnet publish src/Skywave -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish/win-x64
+```
+
+La carpeta `libvlc` que queda junto a `Skywave.exe` contiene el motor de audio y tiene que distribuirse con él.
+
+## 📁 Estructura del proyecto
+
+```
+Skywave/
+└─ src/
+   └─ Skywave/            App de Avalonia (MVVM)
+      ├─ Localization/    Textos en inglés y español
+      ├─ Models/
+      ├─ Services/        Cliente de Radio Browser, reproductor de audio y ajustes
+      ├─ ViewModels/
+      ├─ Views/
+      └─ Assets/
+```
+
+- **Añadir o corregir textos**: edita `src/Skywave/Localization/UiText.cs` (el mismo texto en los dos idiomas).
+
+## 💾 Dónde se guardan los datos
+
+- Windows: `%APPDATA%\Skywave\`
+
+Dentro encontrarás `settings.json`, con tu volumen y tu idioma.
+
+## 🙌 Créditos
+
+- Catálogo de emisoras de [Radio Browser](https://www.radio-browser.info), un proyecto libre de la comunidad.
+- Reproducción de audio con [LibVLC](https://www.videolan.org/vlc/libvlc.html) a través de [LibVLCSharp](https://code.videolan.org/videolan/LibVLCSharp) (LGPL-2.1).
+- Interfaz hecha con [Avalonia](https://avaloniaui.net).
+
+## ☕ Apoyo
+
+Skywave es gratuito y de código abierto. Si te resulta útil y quieres apoyar su desarrollo, puedes invitarme a un café:
+
+[![Apoya Skywave en Ko-fi](https://img.shields.io/badge/Ko--fi-Apoya%20Skywave-FF5E5B?logo=ko-fi&logoColor=white&style=for-the-badge)](https://ko-fi.com/ziahes)
+
+## 📜 Licencia
+
+[MIT](LICENSE) · [Historial de cambios](CHANGELOG.es.md)
