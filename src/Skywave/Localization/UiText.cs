@@ -64,6 +64,37 @@ public sealed class UiText
     public required string SongNotifications { get; init; }
     public required string NowPlayingHeader { get; init; }
 
+    public required string TabGeneral { get; init; }
+    public required string TabSound { get; init; }
+    public required string TabNotifications { get; init; }
+    public required string TabShortcuts { get; init; }
+    public required string TabAbout { get; init; }
+    public required string Cancel { get; init; }
+    public required string Save { get; init; }
+    public required string LanguageHelp { get; init; }
+    public required string SectionTray { get; init; }
+    public required string TrayHelp { get; init; }
+    public required string EqualizerHelp { get; init; }
+    public required string SectionSongs { get; init; }
+    public required string SongNotificationsHelp { get; init; }
+    public required string ShortcutsIntro { get; init; }
+    public required string AboutDescription { get; init; }
+    public required string VersionFormat { get; init; }
+    public required string OpenGitHub { get; init; }
+    public required string SupportKofi { get; init; }
+    public required string AboutCredits { get; init; }
+    public required string SearchSubtitle { get; init; }
+    public required string FavoritesSubtitle { get; init; }
+    public required string RecentSubtitle { get; init; }
+    public required string SongsSubtitle { get; init; }
+    public required string TabDiscord { get; init; }
+    public required string TabNowPlaying { get; init; }
+    public required string NowPlayingEmpty { get; init; }
+    public required string NowPlayingEmptyHint { get; init; }
+    public required string BrowseStations { get; init; }
+    public required string DiscordToggle { get; init; }
+    public required string DiscordHelp { get; init; }
+
     public static UiText English { get; } = new()
     {
         Code = "en",
@@ -119,8 +150,38 @@ public sealed class UiText
         OpenFullPlayer = "Open Skywave",
         SongNotifications = "Show a notice when the song changes while the window is hidden",
         NowPlayingHeader = "Now playing",
+        TabGeneral = "General",
+        TabSound = "Sound",
+        TabNotifications = "Notices",
+        TabShortcuts = "Shortcuts",
+        TabAbout = "About",
+        Cancel = "Cancel",
+        Save = "Save",
+        LanguageHelp = "The language of the whole interface. Country names follow it too.",
+        SectionTray = "System tray",
+        TrayHelp = "Skywave keeps an icon in the tray to control it while the window is closed.",
+        EqualizerHelp = "Shape the sound with one of the equalizer presets.",
+        SectionSongs = "New song",
+        SongNotificationsHelp = "A small card in the corner of the screen announces each new song.",
+        ShortcutsIntro = "Shortcuts work while the Skywave window is active. Media keys work everywhere.",
+        AboutDescription = "Internet radio for your desktop. Thousands of stations from all over the world, one double-click away.",
+        VersionFormat = "Version {0}",
+        OpenGitHub = "View on GitHub",
+        SupportKofi = "Support on Ko-fi",
+        AboutCredits = "Stations from Radio Browser · Audio by LibVLC · Interface built with Avalonia",
+        SearchSubtitle = "Find stations from all over the world",
+        FavoritesSubtitle = "The stations you love, one click away",
+        RecentSubtitle = "What you have been listening to",
+        SongsSubtitle = "Every song you have heard",
+        TabDiscord = "Discord",
+        TabNowPlaying = "Now playing",
+        NowPlayingEmpty = "Nothing is playing yet",
+        NowPlayingEmptyHint = "Pick a station to start listening.",
+        BrowseStations = "Browse stations",
+        DiscordToggle = "Show what I'm listening to on my Discord profile",
+        DiscordHelp = "Your profile will show \"Listening to Skywave\" with the station, the song and its logo. Discord needs to be open on this computer.",
         Shortcuts = "Keyboard shortcuts",
-        ShortcutsHelp = "Space · Play / stop\nCtrl+F · Search\nCtrl+D · Favorite the current station\nCtrl+1…4 · Switch tabs\nCtrl+↑ / Ctrl+↓ · Volume\nCtrl+Shift+C · Copy the song\nMedia keys · Play / stop, next / previous favorite",
+        ShortcutsHelp = "Space · Play / stop\nCtrl+F · Search\nCtrl+D · Favorite the current station\nCtrl+1…5 · Switch sections\nCtrl+↑ / Ctrl+↓ · Volume\nCtrl+Shift+C · Copy the song\nMedia keys · Play / stop, next / previous favorite",
     };
 
     public static UiText Spanish { get; } = new()
@@ -178,8 +239,38 @@ public sealed class UiText
         OpenFullPlayer = "Abrir Skywave",
         SongNotifications = "Avisar cuando cambia la canción con la ventana oculta",
         NowPlayingHeader = "Ahora suena",
+        TabGeneral = "General",
+        TabSound = "Sonido",
+        TabNotifications = "Avisos",
+        TabShortcuts = "Atajos",
+        TabAbout = "Acerca de",
+        Cancel = "Cancelar",
+        Save = "Guardar",
+        LanguageHelp = "El idioma de toda la interfaz. Los nombres de los países también lo siguen.",
+        SectionTray = "Bandeja del sistema",
+        TrayHelp = "Skywave deja un icono en la bandeja para controlarlo con la ventana cerrada.",
+        EqualizerHelp = "Da forma al sonido con uno de los ajustes del ecualizador.",
+        SectionSongs = "Canción nueva",
+        SongNotificationsHelp = "Una pequeña tarjeta en la esquina de la pantalla anuncia cada canción nueva.",
+        ShortcutsIntro = "Los atajos funcionan con la ventana de Skywave activa. Las teclas multimedia, en cualquier sitio.",
+        AboutDescription = "Radio por internet para tu escritorio. Miles de emisoras de todo el mundo a un doble clic.",
+        VersionFormat = "Versión {0}",
+        OpenGitHub = "Ver en GitHub",
+        SupportKofi = "Apoyar en Ko-fi",
+        AboutCredits = "Emisoras de Radio Browser · Audio con LibVLC · Interfaz hecha con Avalonia",
+        SearchSubtitle = "Encuentra emisoras de todo el mundo",
+        FavoritesSubtitle = "Las emisoras que te gustan, a un clic",
+        RecentSubtitle = "Lo que has estado escuchando",
+        SongsSubtitle = "Todas las canciones que has escuchado",
+        TabDiscord = "Discord",
+        TabNowPlaying = "Reproduciendo",
+        NowPlayingEmpty = "Todavía no suena nada",
+        NowPlayingEmptyHint = "Elige una emisora para empezar a escuchar.",
+        BrowseStations = "Buscar emisoras",
+        DiscordToggle = "Mostrar en mi perfil de Discord lo que estoy escuchando",
+        DiscordHelp = "Tu perfil mostrará \"Escuchando Skywave\" con la emisora, la canción y su logo. Discord tiene que estar abierto en este ordenador.",
         Shortcuts = "Atajos de teclado",
-        ShortcutsHelp = "Espacio · Reproducir / detener\nCtrl+F · Buscar\nCtrl+D · Favorita la emisora actual\nCtrl+1…4 · Cambiar de pestaña\nCtrl+↑ / Ctrl+↓ · Volumen\nCtrl+Shift+C · Copiar la canción\nTeclas multimedia · Reproducir / detener, favorita siguiente / anterior",
+        ShortcutsHelp = "Espacio · Reproducir / detener\nCtrl+F · Buscar\nCtrl+D · Favorita la emisora actual\nCtrl+1…5 · Cambiar de sección\nCtrl+↑ / Ctrl+↓ · Volumen\nCtrl+Shift+C · Copiar la canción\nTeclas multimedia · Reproducir / detener, favorita siguiente / anterior",
     };
 
     public static IReadOnlyList<UiText> All { get; } = [English, Spanish];

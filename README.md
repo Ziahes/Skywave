@@ -17,6 +17,10 @@ so you can find a station by name, country or genre and start listening in secon
 
 ## ✨ Features
 
+- 🎨 **Spotify-style design**: a full-height sidebar, station cards with big logos and smooth animations.
+- 💿 **Now playing page**: the station artwork in large, over a blurred background in its own colors.
+- 📊 **Real-time visualizer**: frequency bars that follow the music, in the player, the Now playing page and the mini player.
+- 🎮 **Discord**: shows "Listening to Skywave" with the station, song and logo on your Discord profile.
 - 🔎 **Station search** by name, with country and genre dropdowns built from the real catalog.
 - 🔥 **Popular stations on launch**, so there is always something to listen to.
 - ❤️ **Favorites**: save your stations with a heart and keep them one click away.
@@ -35,6 +39,7 @@ so you can find a station by name, country or genre and start listening in secon
 - 🎚️ **Equalizer** with presets like Pop, Rock, Classical or Full bass.
 - 🔊 **Volume control** that Skywave remembers between sessions.
 - 🌍 **Bilingual**: English and Spanish interface, switchable instantly from Settings.
+- ⚙️ **Settings panel** with General, Sound, Notices, Discord, Shortcuts and About sections.
 - 🌙 **Clean dark interface**, built with Avalonia.
 
 ## 📥 Download
@@ -81,9 +86,9 @@ Skywave/
 │  └─ Skywave/            Avalonia app (MVVM)
 │     ├─ Localization/    English and Spanish texts
 │     ├─ Models/
-│     ├─ Services/        Radio Browser client, audio player, media keys and settings
+│     ├─ Services/        Radio Browser, audio and spectrum analysis, media keys, Discord and settings
 │     ├─ ViewModels/
-│     ├─ Views/           Main window, mini player and song notice
+│     ├─ Views/           Main window, mini player, song notice and visualizer
 │     └─ Assets/
 └─ installer/             Windows installer script (Inno Setup)
 ```
@@ -100,6 +105,7 @@ Inside you will find `settings.json`, with your volume and language, and `librar
 
 - Station catalog by [Radio Browser](https://www.radio-browser.info), a free community project.
 - Audio playback by [LibVLC](https://www.videolan.org/vlc/libvlc.html) through [LibVLCSharp](https://code.videolan.org/videolan/LibVLCSharp) (LGPL-2.1).
+- Audio output and analysis with [NAudio](https://github.com/naudio/NAudio).
 - Interface built with [Avalonia](https://avaloniaui.net).
 
 ## ☕ Support

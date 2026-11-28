@@ -17,6 +17,10 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 
 ## ✨ Funciones
 
+- 🎨 **Diseño al estilo Spotify**: barra lateral de arriba abajo, tarjetas de emisoras con logos grandes y animaciones suaves.
+- 💿 **Página Reproduciendo**: la carátula de la emisora en grande, sobre un fondo difuminado con sus colores.
+- 📊 **Visualizador en tiempo real**: barras de frecuencia que siguen la música, en el reproductor, en Reproduciendo y en el mini reproductor.
+- 🎮 **Discord**: muestra "Escuchando Skywave" con la emisora, la canción y el logo en tu perfil de Discord.
 - 🔎 **Búsqueda de emisoras** por nombre, con desplegables de país y género sacados del catálogo real.
 - 🔥 **Emisoras populares al abrir**, para que siempre haya algo que escuchar.
 - ❤️ **Favoritas**: guarda tus emisoras con un corazón y tenlas a un clic.
@@ -35,6 +39,7 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 - 🎚️ **Ecualizador** con ajustes como Pop, Rock, Clásica o Graves potentes.
 - 🔊 **Control de volumen** que Skywave recuerda entre sesiones.
 - 🌍 **Bilingüe**: interfaz en inglés y español, que se cambia al momento desde Ajustes.
+- ⚙️ **Panel de ajustes** con secciones General, Sonido, Avisos, Discord, Atajos y Acerca de.
 - 🌙 **Interfaz oscura y limpia**, hecha con Avalonia.
 
 ## 📥 Descarga
@@ -81,9 +86,9 @@ Skywave/
 │  └─ Skywave/            App de Avalonia (MVVM)
 │     ├─ Localization/    Textos en inglés y español
 │     ├─ Models/
-│     ├─ Services/        Cliente de Radio Browser, reproductor de audio, teclas multimedia y ajustes
+│     ├─ Services/        Radio Browser, audio y análisis de frecuencias, teclas multimedia, Discord y ajustes
 │     ├─ ViewModels/
-│     ├─ Views/           Ventana principal, mini reproductor y aviso de canción
+│     ├─ Views/           Ventana principal, mini reproductor, aviso de canción y visualizador
 │     └─ Assets/
 └─ installer/             Script del instalador de Windows (Inno Setup)
 ```
@@ -100,6 +105,7 @@ Dentro encontrarás `settings.json`, con tu volumen y tu idioma, y `library.json
 
 - Catálogo de emisoras de [Radio Browser](https://www.radio-browser.info), un proyecto libre de la comunidad.
 - Reproducción de audio con [LibVLC](https://www.videolan.org/vlc/libvlc.html) a través de [LibVLCSharp](https://code.videolan.org/videolan/LibVLCSharp) (LGPL-2.1).
+- Salida y análisis de audio con [NAudio](https://github.com/naudio/NAudio).
 - Interfaz hecha con [Avalonia](https://avaloniaui.net).
 
 ## ☕ Apoyo

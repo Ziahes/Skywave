@@ -1,90 +1,125 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Skywave.ViewModels"
+        xmlns:v="using:Skywave.Views"
         x:Class="Skywave.Views.MiniPlayerWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Skywave"
         Icon="/Assets/skywave.ico"
-        Width="380" Height="104"
+        Width="400" Height="150"
         CanResize="False"
         Topmost="True"
         ShowInTaskbar="False"
         SystemDecorations="None"
         WindowStartupLocation="Manual"
-        Background="#161B24">
+        TransparencyLevelHint="Transparent"
+        Background="Transparent">
+
+  <Window.Resources>
+    <StreamGeometry x:Key="PlayIcon">M8,5 L19,12 L8,19 Z</StreamGeometry>
+    <StreamGeometry x:Key="StopIcon">M7,7 L17,7 L17,17 L7,17 Z</StreamGeometry>
+    <StreamGeometry x:Key="ExpandIcon">M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z</StreamGeometry>
+    <StreamGeometry x:Key="VolumeIcon">M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z</StreamGeometry>
+    <StreamGeometry x:Key="HeartFilled">M12,21.35l-1.45-1.32C5.4,15.36,2,12.28,2,8.5C2,5.42,4.42,3,7.5,3c1.74,0,3.41,0.81,4.5,2.09C13.09,3.81,14.76,3,16.5,3C19.58,3,22,5.42,22,8.5c0,3.78-3.4,6.86-8.55,11.54L12,21.35z</StreamGeometry>
+    <StreamGeometry x:Key="HeartOutline">M16.5,3c-1.74,0-3.41,0.81-4.5,2.09C10.91,3.81,9.24,3,7.5,3C4.42,3,2,5.42,2,8.5c0,3.78,3.4,6.86,8.55,11.54L12,21.35l1.45-1.32C18.6,15.36,22,12.28,22,8.5C22,5.42,19.58,3,16.5,3z M12.1,18.55l-0.1,0.1l-0.1-0.1C7.14,14.24,4,11.39,4,8.5C4,6.5,5.5,5,7.5,5c1.54,0,3.04,0.99,3.57,2.36h1.87C13.46,5.99,14.96,5,16.5,5c2,0,3.5,1.5,3.5,3.5C20,11.39,16.86,14.24,12.1,18.55z</StreamGeometry>
+  </Window.Resources>
 
   <Window.Styles>
     <Style Selector="Button.icon">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="6" />
+      <Setter Property="CornerRadius" Value="16" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
   </Window.Styles>
 
-  <Border BorderBrush="#2A3446" BorderThickness="1" Padding="12,10"
+  <Border CornerRadius="16" ClipToBounds="True"
+          BorderBrush="#2A3446" BorderThickness="1"
           PointerPressed="OnPointerPressed">
-    <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="*,Auto">
+    <Border.Background>
+      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#1A2536" />
+        <GradientStop Offset="1" Color="#10141C" />
+      </LinearGradientBrush>
+    </Border.Background>
 
-      <!-- Logo -->
-      <Border Grid.RowSpan="2" Width="56" Height="56" Margin="0,0,12,0"
-              VerticalAlignment="Center"
-              CornerRadius="8" ClipToBounds="True" Background="#1E2633">
-        <Panel>
-          <TextBlock Text="{Binding CurrentStation.Initial, FallbackValue='♪'}"
-                     HorizontalAlignment="Center" VerticalAlignment="Center"
-                     FontSize="20" FontWeight="SemiBold" Foreground="#4FA3FF" />
-          <Border Background="#F2F4F8" Padding="4"
-                  IsVisible="{Binding CurrentStation.HasLogo, FallbackValue=False}">
-            <Image Source="{Binding CurrentStation.Logo, FallbackValue={x:Null}}" Stretch="Uniform" />
-          </Border>
-        </Panel>
-      </Border>
+    <Grid RowDefinitions="Auto,Auto,Auto" Margin="14,12,14,8">
 
-      <!-- Station and song -->
-      <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-        <TextBlock Text="{Binding CurrentStationName}"
-                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-        <TextBlock Text="{Binding NowPlaying}" Foreground="#4FA3FF" FontSize="12"
-                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding NowPlaying}"
-                   IsVisible="{Binding HasNowPlaying}" />
-        <TextBlock Text="{Binding PlaybackLabel}" Foreground="#8A94A6" FontSize="12"
-                   TextTrimming="CharacterEllipsis"
-                   IsVisible="{Binding !HasNowPlaying}" />
-      </StackPanel>
+      <!-- Logo, station, song and controls -->
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+        <Border Width="60" Height="60" Margin="0,0,12,0"
+                CornerRadius="10" ClipToBounds="True" Background="#1E2633">
+          <Panel>
+            <TextBlock Text="{Binding CurrentStation.Initial, FallbackValue='♪'}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       FontSize="22" FontWeight="Bold" Foreground="#4FA3FF" />
+            <Border Background="#F2F4F8" Padding="5"
+                    IsVisible="{Binding CurrentStation.HasLogo, FallbackValue=False}">
+              <Image Source="{Binding CurrentStation.Logo, FallbackValue={x:Null}}" Stretch="Uniform" />
+            </Border>
+          </Panel>
+        </Border>
+
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{Binding CurrentStationName}"
+                     FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding NowPlaying}" Foreground="#4FA3FF" FontSize="12"
+                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding NowPlaying}"
+                     IsVisible="{Binding HasNowPlaying}" />
+          <TextBlock Text="{Binding PlaybackLabel}" Foreground="#8A94A6" FontSize="12"
+                     TextTrimming="CharacterEllipsis"
+                     IsVisible="{Binding !HasNowPlaying}" />
+        </StackPanel>
+
+        <Button Grid.Column="2" Classes="icon"
+                Command="{Binding ToggleFavoriteCommand}" CommandParameter="{Binding CurrentStation}"
+                ToolTip.Tip="{Binding Text.FavoriteTip}"
+                IsVisible="{Binding HasCurrentStation}">
+          <Panel>
+            <PathIcon Width="18" Height="18" Foreground="#FF6B8A"
+                      Data="{StaticResource HeartFilled}" IsVisible="{Binding IsCurrentFavorite}" />
+            <PathIcon Width="18" Height="18" Foreground="#8A94A6"
+                      Data="{StaticResource HeartOutline}" IsVisible="{Binding !IsCurrentFavorite}" />
+          </Panel>
+        </Button>
+
+        <Button Grid.Column="3" Classes="accent" Margin="6,0,4,0"
+                Width="42" Height="42" CornerRadius="21" Padding="0"
+                VerticalAlignment="Center"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                Command="{Binding TogglePlaybackCommand}">
+          <Panel>
+            <PathIcon Width="15" Height="15" Data="{StaticResource PlayIcon}" IsVisible="{Binding !IsPlaying}" />
+            <PathIcon Width="13" Height="13" Data="{StaticResource StopIcon}" IsVisible="{Binding IsPlaying}" />
+          </Panel>
+        </Button>
+
+        <Button Grid.Column="4" Classes="icon"
+                Command="{Binding OpenMainWindowCommand}"
+                ToolTip.Tip="{Binding Text.OpenFullPlayer}">
+          <PathIcon Width="16" Height="16" Foreground="#8A94A6" Data="{StaticResource ExpandIcon}" />
+        </Button>
+      </Grid>
+
+      <!-- Visualizer -->
+      <v:Visualizer Grid.Row="1" Height="22" Margin="0,10,0,0" BarCount="56" Source="{Binding}">
+        <v:Visualizer.BarBrush>
+          <LinearGradientBrush StartPoint="0%,100%" EndPoint="0%,0%">
+            <GradientStop Offset="0" Color="#2F7FE0" />
+            <GradientStop Offset="1" Color="#9AD2FF" />
+          </LinearGradientBrush>
+        </v:Visualizer.BarBrush>
+      </v:Visualizer>
 
       <!-- Volume -->
-      <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="Auto,*" Margin="0,2,0,0">
-        <PathIcon Width="12" Height="12" Foreground="#8A94A6" VerticalAlignment="Center"
-                  Data="M3,9 L7,9 L12,4 L12,20 L7,15 L3,15 Z" />
-        <Slider Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center"
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="0,2,0,0">
+        <PathIcon Width="14" Height="14" Foreground="#8A94A6" VerticalAlignment="Center"
+                  Data="{StaticResource VolumeIcon}" />
+        <Slider Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
                 Minimum="0" Maximum="100"
                 Value="{Binding Volume}" />
       </Grid>
-
-      <!-- Play / stop -->
-      <Button Grid.Column="2" Grid.RowSpan="2" Classes="accent" Margin="10,0,4,0"
-              Width="40" Height="40" CornerRadius="20" Padding="0"
-              VerticalAlignment="Center"
-              HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-              Command="{Binding TogglePlaybackCommand}">
-        <Panel>
-          <PathIcon Width="14" Height="14"
-                    Data="M8,5 L19,12 L8,19 Z"
-                    IsVisible="{Binding !IsPlaying}" />
-          <PathIcon Width="12" Height="12"
-                    Data="M7,7 L17,7 L17,17 L7,17 Z"
-                    IsVisible="{Binding IsPlaying}" />
-        </Panel>
-      </Button>
-
-      <!-- Back to the full window -->
-      <Button Grid.Column="3" Grid.RowSpan="2" Classes="icon"
-              Command="{Binding OpenMainWindowCommand}"
-              ToolTip.Tip="{Binding Text.OpenFullPlayer}">
-        <PathIcon Width="16" Height="16" Foreground="#8A94A6"
-                  Data="M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z" />
-      </Button>
     </Grid>
   </Border>
 </Window>

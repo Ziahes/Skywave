@@ -9,6 +9,36 @@ Todos los cambios importantes de Skywave se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [versionado semántico](https://semver.org/lang/es/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-11-28
+
+Un rediseño completo, un visualizador real y Discord.
+
+### Añadido
+
+- **Diseño nuevo** inspirado en Spotify: barra lateral de arriba abajo con Reproduciendo, Buscar,
+  Favoritas, Recientes y Canciones, títulos grandes sobre un degradado suave y emisoras en tarjetas
+  con logos grandes, botón de play al pasar el ratón y corazón de favorita.
+- **Página Reproduciendo**: la carátula de la emisora en grande sobre un fondo difuminado sacado de
+  su logo, con la canción, los detalles, un visualizador grande y los controles. Al poner una
+  emisora desde las listas se abre sola.
+- **Visualizador en tiempo real**: barras de frecuencia que siguen la música, en la barra del
+  reproductor, en Reproduciendo y en el mini reproductor.
+- **Discord Rich Presence**: "Escuchando Skywave" con la canción, la emisora, su logo y el tiempo
+  transcurrido, con un interruptor en Ajustes.
+- **Panel de ajustes** como el de Golem, con las pestañas General, Sonido, Avisos, Discord, Atajos y
+  Acerca de. Los cambios se aplican al guardar, y Escape lo cierra.
+- **Acerca de**, con la versión y enlaces a GitHub y Ko-fi.
+- **Animaciones**: las páginas aparecen deslizándose, el panel de ajustes se abre con un zoom y las
+  tarjetas crecen al pasar el ratón.
+
+### Cambiado
+
+- **Mini reproductor** rediseñado con esquinas redondeadas, botón de favorita y su propio
+  visualizador.
+- El audio lo decodifica ahora LibVLC y lo reproduce NAudio, lo que permite a Skywave analizarlo. El
+  volumen lo aplica Skywave y sigue funcionando con el ecualizador.
+- Los atajos Ctrl+1…5 siguen el nuevo orden de secciones, empezando por Reproduciendo.
+
 ## [0.4.0] - 2026-11-28
 
 Skywave en tu escritorio, y un instalador de verdad.
@@ -94,6 +124,7 @@ Primera versión de Skywave.
 - Fijado `Tmds.DBus.Protocol` en 0.21.3 para evitar la vulnerabilidad
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
 
+[0.5.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.2.0

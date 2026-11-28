@@ -15,12 +15,16 @@ namespace Skywave;
 public partial class App : Application
 {
     private const int MaxTooltipLength = 120;
+    private const string DiscordApplicationId = "1576298550047019078";
 
     private MainWindowViewModel? _viewModel;
     private MainWindow? _window;
     private MiniPlayerWindow? _miniPlayer;
     private SongNotificationWindow? _notification;
     private MediaKeyListener? _mediaKeys;
+    private DiscordPresence? _discord;
+    private string? _discordStationId;
+    private DateTimeOffset _discordStartedAt;
     private NativeMenuItem? _miniItem;
     private TrayIcon? _trayIcon;
     private NativeMenuItem? _showItem;
@@ -47,6 +51,10 @@ public partial class App : Application
             viewModel.MainWindowRequested += (_, _) => ShowWindow();
             viewModel.SongStarted += (_, song) => ShowSongNotification(song);
 
+            _discord = new DiscordPresence(DiscordApplicationId);
+            _discord.SetEnabled(viewModel.DiscordPresence);
+            UpdateDiscord();
+
             if (OperatingSystem.IsWindows())
             {
                 _mediaKeys = new MediaKeyListener();
@@ -59,6 +67,7 @@ public partial class App : Application
             {
                 _trayIcon?.Dispose();
                 _mediaKeys?.Dispose();
+                _discord?.Dispose();
                 viewModel.Dispose();
             };
         }
@@ -113,6 +122,44 @@ public partial class App : Application
         {
             UpdateTray();
         }
+
+        if (e.PropertyName is nameof(MainWindowViewModel.IsPlaying)
+            or nameof(MainWindowViewModel.CurrentStation)
+            or nameof(MainWindowViewModel.NowPlaying)
+            or nameof(MainWindowViewModel.PlaybackState)
+            or nameof(MainWindowViewModel.DiscordPresence))
+        {
+            UpdateDiscord();
+        }
+    }
+
+    private void UpdateDiscord()
+    {
+        if (_viewModel is null || _discord is null)
+            return;
+
+        _discord.SetEnabled(_viewModel.DiscordPresence);
+
+        if (_viewModel.CurrentStation is not { } station || _viewModel.PlaybackState != Services.PlaybackState.Playing)
+        {
+            _discordStationId = null;
+            _discord.Update(null);
+            return;
+        }
+
+        // The elapsed time counts from when this station started playing.
+        if (_discordStationId != station.StationUuid)
+        {
+            _discordStationId = station.StationUuid;
+            _discordStartedAt = DateTimeOffset.UtcNow;
+        }
+
+        var logo = station.Favicon?.Trim();
+        var logoUrl = logo is { Length: < 256 } && logo.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+            ? logo
+            : null;
+
+        _discord.Update(new PresenceInfo(station.DisplayName, _viewModel.NowPlaying, logoUrl, _discordStartedAt));
     }
 
     private void UpdateTray()

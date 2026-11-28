@@ -18,6 +18,9 @@ public sealed class AppSettings
     /// <summary>Show a notice when the song changes while the main window is hidden.</summary>
     public bool ShowSongNotifications { get; set; } = true;
 
+    /// <summary>Show the station and song on the user's Discord profile.</summary>
+    public bool DiscordPresence { get; set; } = true;
+
     /// <summary>Last position of the mini player on screen, in pixels.</summary>
     public int? MiniPlayerX { get; set; }
     public int? MiniPlayerY { get; set; }

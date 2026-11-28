@@ -7,15 +7,17 @@ using CommunityToolkit.Mvvm.Input;
 using Skywave.Localization;
 using Skywave.Models;
 using Skywave.Services;
+using Skywave.Views;
 
 namespace Skywave.ViewModels;
 
-public partial class MainWindowViewModel : ObservableObject, IDisposable
+public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpectrumSource
 {
-    private const int SearchTab = 0;
-    private const int FavoritesTab = 1;
-    private const int RecentTab = 2;
-    private const int SongsTab = 3;
+    public const int NowPlayingTab = 0;
+    public const int SearchTab = 1;
+    public const int FavoritesTab = 2;
+    public const int RecentTab = 3;
+    public const int SongsTab = 4;
     private const int MaxSongs = 100;
     private const int MaxRecentStations = 30;
     private static readonly TimeSpan[] ReconnectDelays =
@@ -54,7 +56,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     [ObservableProperty] private UiText _text = UiText.English;
     [ObservableProperty] private int _languageIndex;
-    [ObservableProperty] private int _selectedTab;
+    [ObservableProperty] private int _selectedTab = SearchTab;
     [ObservableProperty] private string _searchName = "";
     [ObservableProperty] private FilterOption? _selectedCountry;
     [ObservableProperty] private FilterOption? _selectedGenre;
@@ -68,6 +70,16 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string? _toast;
     [ObservableProperty] private int _equalizerIndex;
     [ObservableProperty] private bool _showSongNotifications = true;
+
+    // Settings panel: changes are edited on copies and applied only when saved, like in Golem.
+    [ObservableProperty] private bool _isSettingsOpen;
+    [ObservableProperty] private int _settingsTabIndex;
+    [ObservableProperty] private int _editLanguageIndex;
+    [ObservableProperty] private int _editEqualizerIndex;
+    [ObservableProperty] private bool _editCloseToTray;
+    [ObservableProperty] private bool _editShowSongNotifications;
+    [ObservableProperty] private bool _editDiscordPresence;
+    [ObservableProperty] private bool _discordPresence = true;
     private int _appliedEqualizerIndex;
 
     public MainWindowViewModel()
@@ -80,6 +92,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         Volume = Math.Clamp(settings.Volume, 0, 100);
         CloseToTray = settings.CloseToTray;
         ShowSongNotifications = settings.ShowSongNotifications;
+        DiscordPresence = settings.DiscordPresence;
         MiniPlayerX = settings.MiniPlayerX;
         MiniPlayerY = settings.MiniPlayerY;
         EqualizerIndex = Math.Clamp(settings.EqualizerPreset + 1, 0, _player.EqualizerPresetNames.Count);
@@ -152,13 +165,41 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public bool IsSearchTab => SelectedTab == SearchTab;
 
+    public string PageTitle => SelectedTab switch
+    {
+        NowPlayingTab => Text.TabNowPlaying,
+        FavoritesTab => Text.TabFavorites,
+        RecentTab => Text.TabRecent,
+        SongsTab => Text.TabSongs,
+        _ => Text.TabSearch,
+    };
+
+    public string PageSubtitle => SelectedTab switch
+    {
+        FavoritesTab => Text.FavoritesSubtitle,
+        RecentTab => Text.RecentSubtitle,
+        SongsTab => Text.SongsSubtitle,
+        _ => Text.SearchSubtitle,
+    };
+
+    public string VersionText => string.Format(
+        CultureInfo.CurrentCulture,
+        Text.VersionFormat,
+        typeof(MainWindowViewModel).Assembly.GetName().Version?.ToString(3) ?? "");
+
     public bool IsSongsTab => SelectedTab == SongsTab;
 
-    public bool IsStationsTab => SelectedTab != SongsTab;
+    public bool IsStationsTab => SelectedTab is SearchTab or FavoritesTab or RecentTab;
+
+    public bool IsNowPlayingTab => SelectedTab == NowPlayingTab;
+
+    public bool ShowPageHeader => SelectedTab != NowPlayingTab;
+
+    public string CurrentStationDetails => CurrentStation?.Subtitle ?? "";
 
     public bool HasToast => !string.IsNullOrEmpty(Toast);
 
-    public bool HasItems => IsSongsTab ? Songs.Count > 0 : VisibleStations.Count > 0;
+    public bool HasItems => IsNowPlayingTab || (IsSongsTab ? Songs.Count > 0 : VisibleStations.Count > 0);
 
     public bool ShowClearHistory => (SelectedTab == RecentTab && Recent.Count > 0) || (SelectedTab == SongsTab && Songs.Count > 0);
 
@@ -208,8 +249,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(VisibleStations));
         OnPropertyChanged(nameof(IsSearchTab));
         OnPropertyChanged(nameof(IsSongsTab));
+        OnPropertyChanged(nameof(IsNowPlayingTab));
+        OnPropertyChanged(nameof(ShowPageHeader));
         OnPropertyChanged(nameof(IsStationsTab));
         OnPropertyChanged(nameof(EmptyHintText));
+        OnPropertyChanged(nameof(PageTitle));
+        OnPropertyChanged(nameof(PageSubtitle));
         OnListChanged();
     }
 
@@ -233,6 +278,55 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private void OpenSettings()
+    {
+        EditLanguageIndex = LanguageIndex;
+        EditEqualizerIndex = EqualizerIndex;
+        EditCloseToTray = CloseToTray;
+        EditShowSongNotifications = ShowSongNotifications;
+        EditDiscordPresence = DiscordPresence;
+        SettingsTabIndex = 0;
+        IsSettingsOpen = true;
+    }
+
+    [RelayCommand]
+    private void CancelSettings() => IsSettingsOpen = false;
+
+    [RelayCommand]
+    private void SaveSettings()
+    {
+        var equalizer = EditEqualizerIndex;
+
+        CloseToTray = EditCloseToTray;
+        ShowSongNotifications = EditShowSongNotifications;
+        DiscordPresence = EditDiscordPresence;
+        LanguageIndex = EditLanguageIndex;
+        if (equalizer >= 0)
+            EqualizerIndex = equalizer;
+
+        SaveSettingsToDisk();
+        IsSettingsOpen = false;
+    }
+
+    [RelayCommand]
+    private void OpenGitHub() => OpenUrl("https://github.com/Ziahes/Skywave");
+
+    [RelayCommand]
+    private void OpenKofi() => OpenUrl("https://ko-fi.com/ziahes");
+
+    private void SaveSettingsToDisk() => SettingsStore.Save(new AppSettings
+    {
+        Volume = Volume,
+        Language = Text.Code,
+        CloseToTray = CloseToTray,
+        ShowSongNotifications = ShowSongNotifications,
+        DiscordPresence = DiscordPresence,
+        EqualizerPreset = _appliedEqualizerIndex - 1,
+        MiniPlayerX = MiniPlayerX,
+        MiniPlayerY = MiniPlayerY,
+    });
+
+    [RelayCommand]
     private void OpenMiniPlayer() => MiniPlayerRequested?.Invoke(this, EventArgs.Empty);
 
     [RelayCommand]
@@ -241,6 +335,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     partial void OnTextChanged(UiText value)
     {
         OnPropertyChanged(nameof(EqualizerNames));
+        OnPropertyChanged(nameof(PageTitle));
+        OnPropertyChanged(nameof(PageSubtitle));
+        OnPropertyChanged(nameof(VersionText));
         ApplyCulture();
         RebuildFilterOptions();
         OnPropertyChanged(nameof(StatusText));
@@ -303,9 +400,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public void SelectTab(int index)
     {
-        if (index is >= SearchTab and <= SongsTab)
+        if (index is >= NowPlayingTab and <= SongsTab)
             SelectedTab = index;
     }
+
+    public bool GetSpectrum(Span<float> bars) => _player.GetSpectrum(bars);
 
     public void ChangeVolume(int delta) => Volume = Math.Clamp(Volume + delta, 0, 100);
 
@@ -344,7 +443,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         var next = index < 0 ? 0 : (index + direction + Favorites.Count) % Favorites.Count;
-        Play(Favorites[next]);
+        StartPlayback(Favorites[next]);
     }
 
     [RelayCommand]
@@ -451,6 +550,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     partial void OnCurrentStationChanged(Station? value)
     {
+        OnPropertyChanged(nameof(CurrentStationDetails));
         OnPropertyChanged(nameof(CurrentStationName));
         OnPropertyChanged(nameof(PlaybackLabel));
         OnPropertyChanged(nameof(HasCurrentStation));
@@ -667,17 +767,26 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Plays a station chosen in the lists and shows the Now playing page.</summary>
     [RelayCommand]
     private void Play(Station? station)
     {
-        station ??= SelectedStation;
+        if (StartPlayback(station ?? SelectedStation))
+            SelectedTab = NowPlayingTab;
+    }
+
+    [RelayCommand]
+    private void GoToSearch() => SelectedTab = SearchTab;
+
+    private bool StartPlayback(Station? station)
+    {
         if (station is null)
-            return;
+            return false;
 
         if (!Uri.TryCreate(station.StreamUrl, UriKind.Absolute, out _))
         {
             SetStatus(SearchStatus.InvalidStationUrl);
-            return;
+            return false;
         }
 
         CancelReconnect();
@@ -689,6 +798,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         AddToRecent(station);
         SaveLibrary();
+        return true;
     }
 
     [RelayCommand]
@@ -697,7 +807,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (IsPlaying)
             StopPlayback();
         else
-            Play(CurrentStation ?? SelectedStation);
+            StartPlayback(CurrentStation ?? SelectedStation);
     }
 
     [RelayCommand]
@@ -742,16 +852,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _toastTimer?.Dispose();
         _wantsPlayback = false;
         CancelReconnect();
-        SettingsStore.Save(new AppSettings
-        {
-            Volume = Volume,
-            Language = Text.Code,
-            CloseToTray = CloseToTray,
-            ShowSongNotifications = ShowSongNotifications,
-            EqualizerPreset = _appliedEqualizerIndex - 1,
-            MiniPlayerX = MiniPlayerX,
-            MiniPlayerY = MiniPlayerY,
-        });
+        SaveSettingsToDisk();
         SaveLibrary();
         _searchCts?.Cancel();
         _searchCts?.Dispose();

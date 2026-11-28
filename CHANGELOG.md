@@ -9,6 +9,34 @@ All notable changes to Skywave are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-11-28
+
+A complete redesign, a real visualizer and Discord.
+
+### Added
+
+- **New design** inspired by Spotify: a full-height sidebar with Now playing, Search, Favorites,
+  Recent and Songs, large page titles over a soft gradient, and stations shown as cards with big
+  logos, a hover play button and a favorite heart.
+- **Now playing page**: the station artwork in large over a blurred background taken from its logo,
+  with the song, details, a large visualizer and the playback controls. Playing a station from the
+  lists opens it.
+- **Real-time visualizer**: frequency bars that follow the music, shown in the player bar, on the
+  Now playing page and in the mini player.
+- **Discord Rich Presence**: "Listening to Skywave" with the song, the station, its logo and the
+  elapsed time, with a switch in Settings.
+- **Settings panel** like Golem's, with General, Sound, Notices, Discord, Shortcuts and About tabs.
+  Changes are applied when saved, and Escape closes it.
+- **About** section with the version and links to GitHub and Ko-fi.
+- **Animations**: pages slide in, the settings panel zooms in and cards grow on hover.
+
+### Changed
+
+- **Mini player** redesigned with rounded corners, a favorite button and its own visualizer.
+- Audio is now decoded by LibVLC and played through NAudio, which lets Skywave analyze it. The
+  volume is applied by Skywave and keeps working with the equalizer.
+- Shortcuts Ctrl+1…5 follow the new section order, starting with Now playing.
+
 ## [0.4.0] - 2026-11-28
 
 Skywave on your desktop, and a proper installer.
@@ -89,6 +117,7 @@ Skywave's first release.
 - Pinned `Tmds.DBus.Protocol` to 0.21.3 to avoid the vulnerability
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) inherited from Avalonia.
 
+[0.5.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.2.0
