@@ -25,7 +25,7 @@ so you can find a station by name, country or genre and start listening in secon
 - 🎧 **Open the song** on Spotify, YouTube, YouTube Music or Apple Music with one click.
 - 🌈 **Color themes**: Skywave plus seven more, like Amethyst, Emerald, Sunset or Ocean, previewed live.
 - ⬆️ **Updates from the app**: check for a new version and install it without leaving Skywave.
-- 📊 **Real-time visualizer**: frequency bars that follow the music, in the player, the Now playing page and the mini player.
+- 📊 **Real-time visualizer** in five styles (Bars, Mirror, Wave, LED and Dots), in the player, the Now playing page, the mini player and ambient mode.
 - 🎮 **Discord**: shows "Listening to Skywave" with the station, song and logo on your Discord profile.
 - 🔎 **Station search** by name, with country and genre dropdowns you can also type into.
 - 🔥 **Popular stations on launch**, so there is always something to listen to.
@@ -40,7 +40,10 @@ so you can find a station by name, country or genre and start listening in secon
 - 🎹 **Media keys**: play, stop and skip between favorites from your keyboard, even in the background.
 - 🔔 **Song notices**: a small card announces each new song while Skywave is hidden.
 - 🪟 **Mini player**: a compact, always-on-top window with the station, song, play and volume.
-- 🎚️ **Equalizer** with presets like Pop, Rock, Classical or Full bass.
+- 🎚️ **10-band equalizer**: move each band yourself or start from presets like Pop, Rock, Classical or Full bass.
+- 🔈 **Even volume**: every station sounds about as loud as the others, without touching the volume.
+- 💎 **Best quality**: plays the best version of a station when the catalog lists it several times.
+- 🩺 **Self-repairing favorites**: a favorite that stops working is swapped for a working link of the same station.
 - 🔊 **Volume control** that Skywave remembers between sessions.
 - 🌍 **Bilingual**: English and Spanish interface, switchable instantly from Settings.
 - ⚙️ **Settings panel** with General, Sound, Notices, Discord, Shortcuts and About sections.

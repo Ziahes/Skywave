@@ -30,6 +30,7 @@ public sealed class AudioPlayer : IDisposable
     private readonly WaveOutEvent _output;
     private readonly SpectrumAnalyzer _analyzer = new(SampleRate);
     private readonly AudioCapture _capture = new(SampleRate, 14);
+    private readonly LoudnessLeveler _leveler = new(SampleRate, Channels);
     private readonly object _mediaLock = new();
     private byte[] _pcm = [];
     private Media? _media;
@@ -56,7 +57,7 @@ public sealed class AudioPlayer : IDisposable
             ReadFully = true,
         };
         _output = new WaveOutEvent { DesiredLatency = 150 };
-        _output.Init(new AnalyzingWaveProvider(_buffer, _analyzer, _capture, () => _gain));
+        _output.Init(new AnalyzingWaveProvider(_buffer, _analyzer, _capture, _leveler, () => _gain));
         _output.Play();
 
         _player.SetAudioFormat("S16N", SampleRate, Channels);
@@ -78,16 +79,38 @@ public sealed class AudioPlayer : IDisposable
             EqualizerPresetNames = Enumerable.Range(0, (int)probe.PresetCount)
                 .Select(i => probe.PresetName((uint)i) ?? $"Preset {i + 1}")
                 .ToList();
+            EqualizerFrequencies = Enumerable.Range(0, (int)probe.BandCount)
+                .Select(i => probe.BandFrequency((uint)i))
+                .ToList();
         }
     }
+
+    /// <summary>The most a band can be raised or lowered, in dB.</summary>
+    public const float EqualizerRange = 12f;
 
     /// <summary>LibVLC's built-in equalizer presets, in English.</summary>
     public IReadOnlyList<string> EqualizerPresetNames { get; }
 
-    /// <summary>Applies one of LibVLC's equalizer presets, or turns the equalizer off with a negative index.</summary>
-    public void SetEqualizerPreset(int index)
+    /// <summary>Centre frequency of each equalizer band, in Hz.</summary>
+    public IReadOnlyList<float> EqualizerFrequencies { get; }
+
+    /// <summary>The band levels of one of LibVLC's presets, in dB.</summary>
+    public float[] GetPresetBands(int preset)
     {
-        if (index < 0 || index >= EqualizerPresetNames.Count)
+        var bands = new float[EqualizerFrequencies.Count];
+        if (preset < 0 || preset >= EqualizerPresetNames.Count)
+            return bands;
+
+        using var equalizer = new Equalizer((uint)preset);
+        for (var i = 0; i < bands.Length; i++)
+            bands[i] = Math.Clamp(equalizer.Amp((uint)i), -EqualizerRange, EqualizerRange);
+        return bands;
+    }
+
+    /// <summary>Turns the equalizer on with these band levels (dB), or off.</summary>
+    public void SetEqualizer(bool enabled, IReadOnlyList<float> bands)
+    {
+        if (!enabled)
         {
             _player.UnsetEqualizer();
             _equalizer?.Dispose();
@@ -95,10 +118,23 @@ public sealed class AudioPlayer : IDisposable
             return;
         }
 
-        var equalizer = new Equalizer((uint)index);
+        var equalizer = new Equalizer();
+        for (var i = 0; i < Math.Min(bands.Count, EqualizerFrequencies.Count); i++)
+            equalizer.SetAmp(Math.Clamp(bands[i], -EqualizerRange, EqualizerRange), (uint)i);
+
+        // Lower everything as much as the highest band rises, so boosts don't distort.
+        equalizer.SetPreamp(-Math.Max(0, bands.DefaultIfEmpty(0).Max()));
+
         _player.SetEqualizer(equalizer);
         _equalizer?.Dispose();
         _equalizer = equalizer;
+    }
+
+    /// <summary>Evens out the volume between stations.</summary>
+    public bool VolumeLeveling
+    {
+        get => _leveler.Enabled;
+        set => _leveler.Enabled = value;
     }
 
     public int Volume
@@ -162,6 +198,7 @@ public sealed class AudioPlayer : IDisposable
     private void ClearAudio()
     {
         _buffer.ClearBuffer();
+        _leveler.Reset();
         _analyzer.Clear();
         _capture.Clear();
     }
@@ -218,10 +255,11 @@ public sealed class AudioPlayer : IDisposable
     }
 
     /// <summary>
-    /// Passes audio to the speakers: the analyzer hears it first, then the volume is applied.
+    /// Passes audio to the speakers: the analyzer and the song recognition hear it first, then the volume is applied.
     /// </summary>
     private sealed class AnalyzingWaveProvider(
-        IWaveProvider source, SpectrumAnalyzer analyzer, AudioCapture capture, Func<float> gain) : IWaveProvider
+        IWaveProvider source, SpectrumAnalyzer analyzer, AudioCapture capture, LoudnessLeveler leveler,
+        Func<float> gain) : IWaveProvider
     {
         public WaveFormat WaveFormat => source.WaveFormat;
 
@@ -235,12 +273,8 @@ public sealed class AudioPlayer : IDisposable
             analyzer.AddStereoSamples(samples);
             capture.AddStereo(samples);
 
-            var level = gain();
-            if (level < 0.999f)
-            {
-                for (var i = 0; i < samples.Length; i++)
-                    samples[i] = (short)(samples[i] * level);
-            }
+            // Then the volume: the station's level evened out, and the user's volume on top.
+            leveler.Process(samples, gain());
 
             return read;
         }

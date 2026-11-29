@@ -9,6 +9,31 @@ All notable changes to Skywave are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-11-29
+
+Better sound, stations that keep working, and a fresh icon.
+
+### Added
+
+- **Even volume**: Skywave measures how loud each station is and gently turns it up or down, so
+  switching stations no longer means reaching for the volume. A soft limiter keeps peaks clean. It
+  can be turned off in Settings → Sound.
+- **10-band equalizer**: vertical sliders from bass to treble (−12 to +12 dB). The presets fill the
+  sliders as a starting point, every change is heard straight away, and Reset flattens them.
+- **Best quality**: when Radio Browser lists the same station several times, Skywave plays the best
+  quality version that works, and goes back to the original if it fails to start. It can be turned
+  off in Settings → Sound.
+- **Self-repairing favorites**: once a day Skywave checks your favorites. A moved link is updated
+  quietly, and a station that stopped working is swapped for a working entry of the same station. A
+  favorite that keeps failing while you listen is repaired and played again.
+- **Visualizer styles**: Bars, Mirror, Wave, LED and Dots, chosen in Settings → General with a live
+  preview of each one. The style applies to every visualizer.
+
+### Changed
+
+- **New icon**: the same sky and waves, now a glossy sphere with stars and without the dark square
+  behind it, so it looks right on light taskbars too.
+
 ## [0.7.0] - 2026-11-29
 
 New stations to find, and a way to enjoy them on the big screen.
@@ -169,6 +194,7 @@ Skywave's first release.
 - Pinned `Tmds.DBus.Protocol` to 0.21.3 to avoid the vulnerability
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) inherited from Avalonia.
 
+[0.8.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.5.0

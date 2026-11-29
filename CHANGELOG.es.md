@@ -9,6 +9,33 @@ Todos los cambios importantes de Skywave se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [versionado semántico](https://semver.org/lang/es/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-11-29
+
+Mejor sonido, emisoras que siguen funcionando y un icono renovado.
+
+### Añadido
+
+- **Volumen igualado**: Skywave mide lo fuerte que suena cada emisora y la sube o la baja con
+  suavidad, así que cambiar de emisora ya no obliga a tocar el volumen. Un limitador suave mantiene
+  limpios los picos. Se puede desactivar en Ajustes → Sonido.
+- **Ecualizador de 10 bandas**: deslizadores verticales de graves a agudos (−12 a +12 dB). Los
+  ajustes colocan los deslizadores como punto de partida, cada cambio se oye al momento y
+  Restablecer los deja planos.
+- **Mejor calidad**: cuando Radio Browser tiene la misma emisora varias veces, Skywave pone la
+  versión de mejor calidad que funcione, y vuelve a la original si no arranca. Se puede desactivar en
+  Ajustes → Sonido.
+- **Favoritas que se arreglan solas**: una vez al día Skywave revisa tus favoritas. Un enlace que ha
+  cambiado se actualiza sin avisar, y una emisora que ha dejado de funcionar se cambia por una entrada
+  de la misma emisora que funcione. Si una favorita falla una y otra vez mientras la escuchas, se
+  arregla y vuelve a sonar.
+- **Estilos del visualizador**: Barras, Espejo, Onda, LED y Puntos, a elegir en Ajustes → General con
+  una vista previa animada de cada uno. El estilo se aplica a todos los visualizadores.
+
+### Cambiado
+
+- **Icono nuevo**: el mismo cielo con ondas, ahora como una esfera con brillo y estrellas, y sin el
+  cuadrado oscuro detrás, así que también se ve bien en barras de tareas claras.
+
 ## [0.7.0] - 2026-11-29
 
 Emisoras nuevas por descubrir, y una forma de disfrutarlas en pantalla grande.
@@ -180,6 +207,7 @@ Primera versión de Skywave.
 - Fijado `Tmds.DBus.Protocol` en 0.21.3 para evitar la vulnerabilidad
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
 
+[0.8.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.5.0

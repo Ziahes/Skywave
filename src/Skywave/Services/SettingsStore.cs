@@ -15,11 +15,29 @@ public sealed class AppSettings
     /// <summary>LibVLC equalizer preset index, or -1 when the equalizer is off.</summary>
     public int EqualizerPreset { get; set; } = -1;
 
+    /// <summary>Whether the equalizer is on. Null in settings from before the custom equalizer.</summary>
+    public bool? EqualizerEnabled { get; set; }
+
+    /// <summary>Level of each equalizer band in dB.</summary>
+    public float[]? EqualizerBands { get; set; }
+
+    /// <summary>Even out the volume between stations.</summary>
+    public bool VolumeLeveling { get; set; } = true;
+
+    /// <summary>Play the best quality version of a station when the catalog has several.</summary>
+    public bool BestQuality { get; set; } = true;
+
+    /// <summary>When the favorites were last checked for stations that stopped working.</summary>
+    public DateTime? FavoritesCheckedAt { get; set; }
+
     /// <summary>Show a notice when the song changes while the main window is hidden.</summary>
     public bool ShowSongNotifications { get; set; } = true;
 
     /// <summary>Show the station and song on the user's Discord profile.</summary>
     public bool DiscordPresence { get; set; } = true;
+
+    /// <summary>How the visualizer draws the music ("Bars", "Mirror", "Wave", "Led" or "Dots").</summary>
+    public string? VisualizerStyle { get; set; }
 
     /// <summary>Color theme id.</summary>
     public string? Theme { get; set; }

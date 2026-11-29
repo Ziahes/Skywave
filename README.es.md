@@ -25,7 +25,7 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 - 🎧 **Abre la canción** en Spotify, YouTube, YouTube Music o Apple Music con un clic.
 - 🌈 **Temas de color**: Skywave y siete más, como Amatista, Esmeralda, Atardecer u Océano, con vista previa al momento.
 - ⬆️ **Actualizaciones desde la app**: busca una versión nueva e instálala sin salir de Skywave.
-- 📊 **Visualizador en tiempo real**: barras de frecuencia que siguen la música, en el reproductor, en Reproduciendo y en el mini reproductor.
+- 📊 **Visualizador en tiempo real** con cinco estilos (Barras, Espejo, Onda, LED y Puntos), en el reproductor, en Reproduciendo, en el mini reproductor y en el modo ambiente.
 - 🎮 **Discord**: muestra "Escuchando Skywave" con la emisora, la canción y el logo en tu perfil de Discord.
 - 🔎 **Búsqueda de emisoras** por nombre, con desplegables de país y género en los que también puedes escribir.
 - 🔥 **Emisoras populares al abrir**, para que siempre haya algo que escuchar.
@@ -40,7 +40,10 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 - 🎹 **Teclas multimedia**: reproduce, detén y salta entre favoritas desde el teclado, incluso en segundo plano.
 - 🔔 **Avisos de canción**: una pequeña tarjeta anuncia cada canción nueva mientras Skywave está oculto.
 - 🪟 **Mini reproductor**: una ventana compacta y siempre encima con la emisora, la canción, play y volumen.
-- 🎚️ **Ecualizador** con ajustes como Pop, Rock, Clásica o Graves potentes.
+- 🎚️ **Ecualizador de 10 bandas**: mueve cada banda a tu gusto o parte de ajustes como Pop, Rock, Clásica o Graves potentes.
+- 🔈 **Volumen igualado**: todas las emisoras suenan más o menos igual de fuerte, sin tocar el volumen.
+- 💎 **Mejor calidad**: pone la mejor versión de una emisora cuando el catálogo la tiene varias veces.
+- 🩺 **Favoritas que se arreglan solas**: si una favorita deja de funcionar, se cambia por un enlace que funcione de la misma emisora.
 - 🔊 **Control de volumen** que Skywave recuerda entre sesiones.
 - 🌍 **Bilingüe**: interfaz en inglés y español, que se cambia al momento desde Ajustes.
 - ⚙️ **Panel de ajustes** con secciones General, Sonido, Avisos, Discord, Atajos y Acerca de.

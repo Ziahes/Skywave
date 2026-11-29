@@ -58,7 +58,18 @@ public sealed class UiText
     public required string ShortcutsHelp { get; init; }
 
     public required string Equalizer { get; init; }
-    public required string EqualizerOff { get; init; }
+    public required string EqualizerCustom { get; init; }
+    public required string EqualizerToggle { get; init; }
+    public required string EqualizerReset { get; init; }
+    public required string SectionVolumeLeveling { get; init; }
+    public required string SectionQuality { get; init; }
+    public required string QualityHelp { get; init; }
+    public required string QualityToggle { get; init; }
+    public required string QualityUpgradedFormat { get; init; }
+    public required string FavoriteRepairedFormat { get; init; }
+    public required string FavoritesRepairedFormat { get; init; }
+    public required string VolumeLevelingHelp { get; init; }
+    public required string VolumeLevelingToggle { get; init; }
     public required IReadOnlyList<string> EqualizerPresets { get; init; }
     public required string MiniPlayer { get; init; }
     public required string OpenFullPlayer { get; init; }
@@ -74,6 +85,13 @@ public sealed class UiText
     public required string Save { get; init; }
     public required string LanguageHelp { get; init; }
     public required string SectionTheme { get; init; }
+    public required string SectionVisualizer { get; init; }
+    public required string VisualizerHelp { get; init; }
+    public required string VisualizerBars { get; init; }
+    public required string VisualizerMirror { get; init; }
+    public required string VisualizerWave { get; init; }
+    public required string VisualizerLed { get; init; }
+    public required string VisualizerDots { get; init; }
     public required string ThemeHelp { get; init; }
     public required string SectionTray { get; init; }
     public required string TrayHelp { get; init; }
@@ -168,7 +186,18 @@ public sealed class UiText
         SearchSpotify = "Open on Spotify",
         SongCopied = "Song copied",
         Equalizer = "Equalizer",
-        EqualizerOff = "Off",
+        EqualizerCustom = "Custom",
+        EqualizerToggle = "Use the equalizer",
+        EqualizerReset = "Reset",
+        SectionVolumeLeveling = "Even volume",
+        SectionQuality = "Quality",
+        QualityHelp = "Many stations are listed several times with different quality. Skywave can play the best one that works.",
+        QualityToggle = "Pick the best quality automatically",
+        QualityUpgradedFormat = "Better quality: {0} kbps",
+        FavoriteRepairedFormat = "\u201C{0}\u201D had stopped working and now plays from a new link",
+        FavoritesRepairedFormat = "{0} favorites had stopped working and now play from new links",
+        VolumeLevelingHelp = "Some stations sound much louder than others. Skywave can turn each one up or down so they all sound alike.",
+        VolumeLevelingToggle = "Even out the volume between stations",
         EqualizerPresets =
         [
             "Flat", "Classical", "Club", "Dance", "Full bass", "Full bass and treble", "Full treble",
@@ -188,10 +217,17 @@ public sealed class UiText
         Save = "Save",
         LanguageHelp = "The language of the whole interface. Country names follow it too.",
         SectionTheme = "Theme",
+        SectionVisualizer = "Visualizer",
+        VisualizerHelp = "How the music is drawn in the player, the mini player and ambient mode.",
+        VisualizerBars = "Bars",
+        VisualizerMirror = "Mirror",
+        VisualizerWave = "Wave",
+        VisualizerLed = "LED",
+        VisualizerDots = "Dots",
         ThemeHelp = "The colors of Skywave. You can see each one right away; Save keeps it.",
         SectionTray = "System tray",
         TrayHelp = "Skywave keeps an icon in the tray to control it while the window is closed.",
-        EqualizerHelp = "Shape the sound with one of the equalizer presets.",
+        EqualizerHelp = "Start from a preset or move the sliders yourself. You hear each change straight away.",
         SectionSongs = "New song",
         SongNotificationsHelp = "A small card in the corner of the screen announces each new song.",
         ShortcutsIntro = "Shortcuts work while the Skywave window is active. Media keys work everywhere.",
@@ -285,7 +321,18 @@ public sealed class UiText
         SearchSpotify = "Abrir en Spotify",
         SongCopied = "Canción copiada",
         Equalizer = "Ecualizador",
-        EqualizerOff = "Desactivado",
+        EqualizerCustom = "Personalizado",
+        EqualizerToggle = "Usar el ecualizador",
+        EqualizerReset = "Restablecer",
+        SectionVolumeLeveling = "Volumen igualado",
+        SectionQuality = "Calidad",
+        QualityHelp = "Muchas emisoras aparecen varias veces con distinta calidad. Skywave puede poner la mejor que funcione.",
+        QualityToggle = "Elegir la mejor calidad automáticamente",
+        QualityUpgradedFormat = "Mejor calidad: {0} kbps",
+        FavoriteRepairedFormat = "«{0}» había dejado de funcionar y ahora suena con un enlace nuevo",
+        FavoritesRepairedFormat = "{0} favoritas habían dejado de funcionar y ahora suenan con enlaces nuevos",
+        VolumeLevelingHelp = "Algunas emisoras suenan mucho más fuerte que otras. Skywave puede subir o bajar cada una para que todas suenen parecido.",
+        VolumeLevelingToggle = "Igualar el volumen entre emisoras",
         EqualizerPresets =
         [
             "Plano", "Clásica", "Club", "Dance", "Graves potentes", "Graves y agudos", "Agudos potentes",
@@ -305,10 +352,17 @@ public sealed class UiText
         Save = "Guardar",
         LanguageHelp = "El idioma de toda la interfaz. Los nombres de los países también lo siguen.",
         SectionTheme = "Tema",
+        SectionVisualizer = "Visualizador",
+        VisualizerHelp = "Cómo se dibuja la música en el reproductor, el mini reproductor y el modo ambiente.",
+        VisualizerBars = "Barras",
+        VisualizerMirror = "Espejo",
+        VisualizerWave = "Onda",
+        VisualizerLed = "LED",
+        VisualizerDots = "Puntos",
         ThemeHelp = "Los colores de Skywave. Cada uno se ve al momento; Guardar lo deja puesto.",
         SectionTray = "Bandeja del sistema",
         TrayHelp = "Skywave deja un icono en la bandeja para controlarlo con la ventana cerrada.",
-        EqualizerHelp = "Da forma al sonido con uno de los ajustes del ecualizador.",
+        EqualizerHelp = "Parte de un ajuste o mueve tú los deslizadores. Cada cambio se oye al momento.",
         SectionSongs = "Canción nueva",
         SongNotificationsHelp = "Una pequeña tarjeta en la esquina de la pantalla anuncia cada canción nueva.",
         ShortcutsIntro = "Los atajos funcionan con la ventana de Skywave activa. Las teclas multimedia, en cualquier sitio.",

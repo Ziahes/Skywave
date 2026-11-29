@@ -20,6 +20,10 @@ public sealed class Station : ObservableObject
     [JsonPropertyName("countrycode")] public string CountryCode { get; set; } = "";
     [JsonPropertyName("codec")] public string Codec { get; set; } = "";
     [JsonPropertyName("bitrate")] public int Bitrate { get; set; }
+    [JsonPropertyName("clickcount")] public int ClickCount { get; set; }
+
+    /// <summary>1 when Radio Browser's last check found the stream working.</summary>
+    [JsonPropertyName("lastcheckok")] public int LastCheckOk { get; set; } = 1;
 
     [JsonIgnore]
     public bool IsFavorite

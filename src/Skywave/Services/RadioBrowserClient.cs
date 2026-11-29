@@ -58,6 +58,32 @@ public sealed class RadioBrowserClient : IDisposable
             .ToList();
     }
 
+    /// <summary>Working stations whose name is exactly this one, most played first.</summary>
+    public async Task<IReadOnlyList<Station>> FindByNameAsync(string name, CancellationToken cancellationToken)
+    {
+        var stations = await GetAsync<List<Station>>(
+            "/json/stations/search?hidebroken=true&order=clickcount&reverse=true&limit=40&nameExact=true&name="
+            + Uri.EscapeDataString(name.Trim()), cancellationToken);
+
+        return (stations ?? [])
+            .Where(s => Uri.TryCreate(s.StreamUrl, UriKind.Absolute, out _))
+            .ToList();
+    }
+
+    /// <summary>The catalog's current entries for these stations, including whether they still work.</summary>
+    public async Task<IReadOnlyList<Station>> GetByUuidsAsync(IEnumerable<string> uuids, CancellationToken cancellationToken)
+    {
+        var all = new List<Station>();
+        foreach (var chunk in uuids.Where(u => !string.IsNullOrWhiteSpace(u)).Chunk(40))
+        {
+            var stations = await GetAsync<List<Station>>(
+                "/json/stations/byuuid?uuids=" + Uri.EscapeDataString(string.Join(',', chunk)), cancellationToken);
+            all.AddRange(stations ?? []);
+        }
+
+        return all;
+    }
+
     public async Task<IReadOnlyList<CountryInfo>> GetCountriesAsync(CancellationToken cancellationToken)
     {
         var countries = await GetAsync<List<CountryInfo>>("/json/countries?hidebroken=true", cancellationToken);

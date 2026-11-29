@@ -70,6 +70,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     private int _reconnectAttempts;
     private DateTime? _lastPlayingAt;
     private IDisposable? _reconnectTimer;
+
+    // Stream actually playing for the current station (it can be a better quality version of it),
+    // and the original to go back to if that better version fails before it starts.
+    private string? _playingUrl;
+    private string? _qualityFallbackUrl;
+    private int _playRequest;
     private IDisposable? _toastTimer;
     private List<CountryInfo> _countryData = [];
     private List<TagInfo> _tagData = [];
@@ -88,19 +94,31 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     [ObservableProperty] private string? _nowPlaying;
     [ObservableProperty] private bool _closeToTray = true;
     [ObservableProperty] private string? _toast;
-    [ObservableProperty] private int _equalizerIndex;
     [ObservableProperty] private bool _showSongNotifications = true;
 
     // Settings panel: changes are edited on copies and applied only when saved, like in Golem.
     [ObservableProperty] private bool _isSettingsOpen;
     [ObservableProperty] private int _settingsTabIndex;
     [ObservableProperty] private int _editLanguageIndex;
-    [ObservableProperty] private int _editEqualizerIndex;
+    [ObservableProperty] private int _editEqualizerPreset;
+    [ObservableProperty] private bool _editEqualizerEnabled;
+    [ObservableProperty] private bool _editVolumeLeveling;
+    [ObservableProperty] private bool _editBestQuality;
+    private bool _bestQuality = true;
+    private DateTime? _favoritesCheckedAt;
     [ObservableProperty] private bool _editCloseToTray;
     [ObservableProperty] private bool _editShowSongNotifications;
     [ObservableProperty] private bool _editDiscordPresence;
     [ObservableProperty] private bool _discordPresence = true;
-    private int _appliedEqualizerIndex;
+
+    // Saved sound settings. While the settings panel is open, edits are heard straight away and
+    // Cancel goes back to these.
+    private bool _equalizerEnabled;
+    private float[] _equalizerBands = [];
+    private int _equalizerPreset = -1;
+    private bool _volumeLeveling = true;
+    private bool _loadingEqualizer;
+    private int _lastEditEqualizerPreset;
 
     public MainWindowViewModel()
     {
@@ -111,6 +129,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         ThemeManager.SetLanguage(Text.Code);
         _themeId = ThemeManager.Find(settings.Theme).Id;
         ThemeManager.Apply(_themeId);
+        _visualizerStyle = Enum.TryParse<VisualizerStyle>(settings.VisualizerStyle, out var style) ? style : VisualizerStyle.Bars;
+        Visualizer.GlobalStyle = _visualizerStyle;
+        RebuildVisualizerOptions();
         RebuildFilterOptions();
         Volume = Math.Clamp(settings.Volume, 0, 100);
         CloseToTray = settings.CloseToTray;
@@ -118,7 +139,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         DiscordPresence = settings.DiscordPresence;
         MiniPlayerX = settings.MiniPlayerX;
         MiniPlayerY = settings.MiniPlayerY;
-        EqualizerIndex = Math.Clamp(settings.EqualizerPreset + 1, 0, _player.EqualizerPresetNames.Count);
+        LoadSoundSettings(settings);
         _player.Volume = (int)Math.Round(Volume);
 
         LoadLibrary();
@@ -138,6 +159,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         // Start with the most popular stations so the window is never empty.
         SearchCommand.Execute(null);
         _ = LoadFiltersAsync();
+        _ = CheckFavoritesLaterAsync();
     }
 
     public ObservableCollection<FilterOption> Countries { get; } = [];
@@ -174,10 +196,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     public int? MiniPlayerX { get; set; }
     public int? MiniPlayerY { get; set; }
 
-    /// <summary>"Off" followed by the equalizer presets in the interface language.</summary>
+    /// <summary>"Custom" followed by the equalizer presets in the interface language.</summary>
     public IReadOnlyList<string> EqualizerNames =>
     [
-        Text.EqualizerOff,
+        Text.EqualizerCustom,
         .. Text.EqualizerPresets.Count == _player.EqualizerPresetNames.Count
             ? Text.EqualizerPresets
             : _player.EqualizerPresetNames,
@@ -297,28 +319,126 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
             Text = UiText.All[value];
     }
 
-    partial void OnEqualizerIndexChanged(int value)
+    // ── Sound: equalizer and volume levelling ─────────────────────────────
+
+    public ObservableCollection<EqualizerBand> EqualizerBands { get; } = [];
+
+    private void LoadSoundSettings(AppSettings settings)
     {
-        // Swapping the preset names can make the dropdown clear its selection for a moment.
+        foreach (var frequency in _player.EqualizerFrequencies)
+            EqualizerBands.Add(new EqualizerBand(FrequencyLabel(frequency), OnEqualizerBandChanged));
+
+        var count = _player.EqualizerFrequencies.Count;
+        if (settings.EqualizerBands is { } bands && bands.Length == count)
+        {
+            _equalizerBands = bands;
+            _equalizerEnabled = settings.EqualizerEnabled ?? false;
+            _equalizerPreset = settings.EqualizerPreset;
+        }
+        else
+        {
+            // Settings from before the custom equalizer: the chosen preset becomes the starting point.
+            _equalizerPreset = settings.EqualizerPreset;
+            _equalizerEnabled = settings.EqualizerPreset >= 0;
+            _equalizerBands = _player.GetPresetBands(settings.EqualizerPreset);
+        }
+
+        _volumeLeveling = settings.VolumeLeveling;
+        _bestQuality = settings.BestQuality;
+        _favoritesCheckedAt = settings.FavoritesCheckedAt;
+        ApplySavedSound();
+    }
+
+    private void ApplySavedSound()
+    {
+        _player.SetEqualizer(_equalizerEnabled, _equalizerBands);
+        _player.VolumeLeveling = _volumeLeveling;
+    }
+
+    private static string FrequencyLabel(float hz) =>
+        hz >= 1000 ? $"{hz / 1000:0.#}K" : $"{hz:0}";
+
+    private float[] EditedBands() => EqualizerBands.Select(b => (float)b.Gain).ToArray();
+
+    private void ShowBands(float[] bands)
+    {
+        _loadingEqualizer = true;
+        for (var i = 0; i < EqualizerBands.Count && i < bands.Length; i++)
+            EqualizerBands[i].Gain = Math.Round(bands[i]);
+        _loadingEqualizer = false;
+    }
+
+    private void PreviewEqualizer()
+    {
+        if (IsSettingsOpen)
+            _player.SetEqualizer(EditEqualizerEnabled, EditedBands());
+    }
+
+    private void OnEqualizerBandChanged(EqualizerBand band)
+    {
+        if (_loadingEqualizer)
+            return;
+
+        // Moving a slider by hand turns the preset into a custom setting and switches the equalizer on.
+        _loadingEqualizer = true;
+        EditEqualizerPreset = 0;
+        _loadingEqualizer = false;
+        EditEqualizerEnabled = true;
+        PreviewEqualizer();
+    }
+
+    partial void OnEditEqualizerPresetChanged(int value)
+    {
+        // Swapping the preset names on a language change can clear the selection for a moment.
         if (value < 0)
         {
-            Dispatcher.UIThread.Post(() => EqualizerIndex = _appliedEqualizerIndex);
+            Dispatcher.UIThread.Post(() => EditEqualizerPreset = _lastEditEqualizerPreset);
             return;
         }
 
-        _appliedEqualizerIndex = value;
-        _player.SetEqualizerPreset(value - 1);
+        _lastEditEqualizerPreset = value;
+        if (_loadingEqualizer || value == 0)
+            return;
+
+        ShowBands(_player.GetPresetBands(value - 1));
+        EditEqualizerEnabled = true;
+        PreviewEqualizer();
+    }
+
+    partial void OnEditEqualizerEnabledChanged(bool value) => PreviewEqualizer();
+
+    partial void OnEditVolumeLevelingChanged(bool value)
+    {
+        if (IsSettingsOpen)
+            _player.VolumeLeveling = value;
+    }
+
+    [RelayCommand]
+    private void ResetEqualizer()
+    {
+        ShowBands(new float[EqualizerBands.Count]);
+        _loadingEqualizer = true;
+        EditEqualizerPreset = 0;
+        _loadingEqualizer = false;
+        PreviewEqualizer();
     }
 
     [RelayCommand]
     private void OpenSettings()
     {
         EditLanguageIndex = LanguageIndex;
-        EditEqualizerIndex = EqualizerIndex;
+        _loadingEqualizer = true;
+        EditEqualizerEnabled = _equalizerEnabled;
+        EditEqualizerPreset = Math.Clamp(_equalizerPreset + 1, 0, _player.EqualizerPresetNames.Count);
+        EditVolumeLeveling = _volumeLeveling;
+        EditBestQuality = _bestQuality;
+        _loadingEqualizer = false;
+        ShowBands(_equalizerBands);
         EditCloseToTray = CloseToTray;
         EditShowSongNotifications = ShowSongNotifications;
         EditDiscordPresence = DiscordPresence;
         EditTheme = ThemeManager.Find(_themeId);
+        EditVisualizer = VisualizerOptions.FirstOrDefault(o => o.Style == _visualizerStyle);
         SettingsTabIndex = 0;
         IsSettingsOpen = true;
     }
@@ -327,8 +447,41 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     private void CancelSettings()
     {
         IsSettingsOpen = false;
-        // Undo the preview of a theme that was not saved.
+        // Undo the previews of a theme or a sound that were not saved.
         ThemeManager.Apply(_themeId);
+        Visualizer.GlobalStyle = _visualizerStyle;
+        ApplySavedSound();
+    }
+
+    // ───────────────────────── Visualizer style ─────────────────────────
+
+    private VisualizerStyle _visualizerStyle = VisualizerStyle.Bars;
+
+    [ObservableProperty]
+    private IReadOnlyList<VisualizerOption> _visualizerOptions = [];
+
+    [ObservableProperty]
+    private VisualizerOption? _editVisualizer;
+
+    // Picking a style in the settings shows it straight away on every visualizer.
+    partial void OnEditVisualizerChanged(VisualizerOption? value)
+    {
+        if (value is not null && IsSettingsOpen)
+            Visualizer.GlobalStyle = value.Style;
+    }
+
+    private void RebuildVisualizerOptions()
+    {
+        var selected = EditVisualizer?.Style ?? _visualizerStyle;
+        VisualizerOptions =
+        [
+            new(VisualizerStyle.Bars, Text.VisualizerBars),
+            new(VisualizerStyle.Mirror, Text.VisualizerMirror),
+            new(VisualizerStyle.Wave, Text.VisualizerWave),
+            new(VisualizerStyle.Led, Text.VisualizerLed),
+            new(VisualizerStyle.Dots, Text.VisualizerDots),
+        ];
+        EditVisualizer = VisualizerOptions.FirstOrDefault(o => o.Style == selected);
     }
 
     // ───────────────────────── Themes ─────────────────────────
@@ -350,16 +503,20 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     [RelayCommand]
     private void SaveSettings()
     {
-        var equalizer = EditEqualizerIndex;
-
         CloseToTray = EditCloseToTray;
         ShowSongNotifications = EditShowSongNotifications;
         DiscordPresence = EditDiscordPresence;
         LanguageIndex = EditLanguageIndex;
         _themeId = EditTheme?.Id ?? ThemeManager.DefaultId;
         ThemeManager.Apply(_themeId);
-        if (equalizer >= 0)
-            EqualizerIndex = equalizer;
+        _visualizerStyle = EditVisualizer?.Style ?? VisualizerStyle.Bars;
+        Visualizer.GlobalStyle = _visualizerStyle;
+        _equalizerEnabled = EditEqualizerEnabled;
+        _equalizerBands = EditedBands();
+        _equalizerPreset = EditEqualizerPreset - 1;
+        _volumeLeveling = EditVolumeLeveling;
+        _bestQuality = EditBestQuality;
+        ApplySavedSound();
 
         SaveSettingsToDisk();
         IsSettingsOpen = false;
@@ -513,7 +670,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         ShowSongNotifications = ShowSongNotifications,
         DiscordPresence = DiscordPresence,
         Theme = _themeId,
-        EqualizerPreset = _appliedEqualizerIndex - 1,
+        VisualizerStyle = _visualizerStyle.ToString(),
+        EqualizerPreset = _equalizerPreset,
+        EqualizerEnabled = _equalizerEnabled,
+        EqualizerBands = _equalizerBands,
+        VolumeLeveling = _volumeLeveling,
+        BestQuality = _bestQuality,
+        FavoritesCheckedAt = _favoritesCheckedAt,
         MiniPlayerX = MiniPlayerX,
         MiniPlayerY = MiniPlayerY,
     });
@@ -541,6 +704,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
             section.Title = DiscoverTitle(section);
         OnPropertyChanged(nameof(DiscoverStatus));
         ThemeManager.SetLanguage(value.Code);
+        RebuildVisualizerOptions();
         ApplyCulture();
         RebuildFilterOptions();
         OnPropertyChanged(nameof(StatusText));
@@ -627,11 +791,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
 
     partial void OnToastChanged(string? value) => OnPropertyChanged(nameof(HasToast));
 
-    private void ShowToast(string message)
+    private void ShowToast(string message, double seconds = 2)
     {
         _toastTimer?.Dispose();
         Toast = message;
-        _toastTimer = DispatcherTimer.RunOnce(() => Toast = null, TimeSpan.FromSeconds(2));
+        _toastTimer = DispatcherTimer.RunOnce(() => Toast = null, TimeSpan.FromSeconds(seconds));
     }
 
     private static void OpenUrl(string url)
@@ -779,6 +943,16 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         {
             _isReconnecting = false;
             _lastPlayingAt = DateTime.UtcNow;
+            _qualityFallbackUrl = null;
+        }
+        else if (value == PlaybackState.Error && _wantsPlayback && _qualityFallbackUrl is { } original)
+        {
+            // The better quality version didn't start: go back to the station's own stream.
+            if (CurrentStation is { } station)
+                _betterVersions[station.StationUuid] = null;
+            _qualityFallbackUrl = null;
+            _playingUrl = original;
+            _player.Play(original);
         }
         else if (value is PlaybackState.Stopped or PlaybackState.Error && _wantsPlayback)
         {
@@ -808,6 +982,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         {
             _wantsPlayback = false;
             _isReconnecting = false;
+
+            // A favorite that keeps failing may have moved to a new link.
+            if (CurrentStation is { IsFavorite: true } station)
+                _ = RepairAndPlayAsync(station);
             return;
         }
 
@@ -828,7 +1006,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
                 return;
             }
 
-            _player.Play(CurrentStation.StreamUrl);
+            _player.Play(_playingUrl ?? CurrentStation.StreamUrl);
         }, delay);
     }
 
@@ -844,9 +1022,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     private void StopPlayback()
     {
         _wantsPlayback = false;
+        _playRequest++; // a quality look-up still running must not start playback
+        _qualityFallbackUrl = null;
         CancelReconnect();
         CancelRecognition();
         _player.Stop();
+        if (PlaybackState == PlaybackState.Connecting)
+            PlaybackState = PlaybackState.Stopped;
         OnPropertyChanged(nameof(IsPlaying));
         OnPropertyChanged(nameof(PlaybackLabel));
         OnPropertyChanged(nameof(HasPlaybackLabel));
@@ -1099,7 +1281,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         _wantsPlayback = true;
         _hasPlayedThisSession = true;
         CurrentStation = station;
-        _player.Play(station.StreamUrl);
+        _ = PlayBestVersionAsync(station);
         RestartRecognition();
         _ = _client.RegisterClickAsync(station.StationUuid);
 
@@ -1142,6 +1324,221 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         }
 
         SaveLibrary();
+    }
+
+    // ── Best quality and broken favorites ─────────────────────────────────
+
+    private static readonly TimeSpan QualityLookupTimeout = TimeSpan.FromSeconds(2.5);
+    private static readonly TimeSpan FavoritesCheckInterval = TimeSpan.FromDays(1);
+
+    /// <summary>Better version found for each station this session (null: there is none).</summary>
+    private readonly Dictionary<string, Station?> _betterVersions = new();
+
+    /// <summary>
+    /// Plays the station, or a better quality version of the same station when the catalog has one.
+    /// The look-up is short and remembered, so starting a station stays quick.
+    /// </summary>
+    private async Task PlayBestVersionAsync(Station station)
+    {
+        var request = ++_playRequest;
+        _qualityFallbackUrl = null;
+        _playingUrl = station.StreamUrl;
+
+        var better = _bestQuality ? await FindBetterVersionAsync(station) : null;
+
+        // Another station was started, or playback stopped, while looking.
+        if (request != _playRequest || !_wantsPlayback || CurrentStation != station)
+            return;
+
+        if (better is not null)
+        {
+            _playingUrl = better.StreamUrl;
+            _qualityFallbackUrl = station.StreamUrl;
+            ShowToast(string.Format(CultureInfo.CurrentCulture, Text.QualityUpgradedFormat, better.Bitrate));
+        }
+
+        _player.Play(_playingUrl);
+    }
+
+    private async Task<Station?> FindBetterVersionAsync(Station station)
+    {
+        if (string.IsNullOrWhiteSpace(station.Name))
+            return null;
+
+        if (_betterVersions.TryGetValue(station.StationUuid, out var known))
+            return known;
+
+        PlaybackState = PlaybackState.Connecting;
+        Station? better = null;
+        try
+        {
+            using var timeout = new CancellationTokenSource(QualityLookupTimeout);
+            var candidates = await _client.FindByNameAsync(station.Name, timeout.Token);
+
+            // Only a clear step up counts; an unknown bitrate (0) is treated as low.
+            better = candidates
+                .Where(c => c.StationUuid != station.StationUuid && c.LastCheckOk == 1 && IsSameStation(station, c))
+                .Where(c => c.Bitrate > Math.Max(station.Bitrate, 0) && c.Bitrate >= (station.Bitrate > 0 ? station.Bitrate + 32 : 128))
+                .OrderByDescending(c => c.Bitrate)
+                .ThenByDescending(c => c.ClickCount)
+                .FirstOrDefault();
+        }
+        catch
+        {
+            // Too slow or offline: play the station as it is, and look again next time.
+            return null;
+        }
+
+        _betterVersions[station.StationUuid] = better;
+        return better;
+    }
+
+    /// <summary>
+    /// Two catalog entries are the same station when their names match (ignoring accents, case and
+    /// punctuation), they are from the same country and, when both have a website, it is the same one.
+    /// </summary>
+    private static bool IsSameStation(Station a, Station b)
+    {
+        if (SimpleName(a.Name) != SimpleName(b.Name) || SimpleName(a.Name).Length == 0)
+            return false;
+
+        if (a.CountryCode.Length > 0 && b.CountryCode.Length > 0
+            && !string.Equals(a.CountryCode, b.CountryCode, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        var siteA = SiteOf(a.Homepage);
+        var siteB = SiteOf(b.Homepage);
+        return siteA is null || siteB is null || siteA == siteB;
+    }
+
+    private static string SimpleName(string name)
+    {
+        var builder = new System.Text.StringBuilder();
+        foreach (var c in name.Normalize(System.Text.NormalizationForm.FormD))
+        {
+            if (char.IsLetterOrDigit(c))
+                builder.Append(char.ToLowerInvariant(c));
+        }
+
+        return builder.ToString();
+    }
+
+    private static string? SiteOf(string url) =>
+        Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri) && uri.Host.Length > 0
+            ? (uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host).ToLowerInvariant()
+            : null;
+
+    private async Task CheckFavoritesLaterAsync()
+    {
+        // Let the app settle first; once a day is enough.
+        await Task.Delay(TimeSpan.FromSeconds(20));
+        if (_favoritesCheckedAt is { } last && DateTime.UtcNow - last < FavoritesCheckInterval)
+            return;
+
+        await CheckFavoritesAsync();
+    }
+
+    /// <summary>
+    /// Asks the catalog about every favorite. A moved link is updated quietly; a station that stopped
+    /// working is swapped for a working entry of the same station, when there is one.
+    /// </summary>
+    private async Task CheckFavoritesAsync()
+    {
+        if (Favorites.Count == 0)
+            return;
+
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            var current = (await _client.GetByUuidsAsync(Favorites.Select(f => f.StationUuid), timeout.Token))
+                .GroupBy(s => s.StationUuid)
+                .ToDictionary(g => g.Key, g => g.First());
+
+            var repaired = new List<string>();
+            foreach (var favorite in Favorites.ToList())
+            {
+                if (current.TryGetValue(favorite.StationUuid, out var entry) && entry.LastCheckOk == 1)
+                {
+                    // Still working: keep its link up to date.
+                    if (!string.IsNullOrWhiteSpace(entry.StreamUrl) && entry.StreamUrl != favorite.StreamUrl)
+                    {
+                        favorite.Url = entry.Url;
+                        favorite.UrlResolved = entry.UrlResolved;
+                    }
+                    continue;
+                }
+
+                if (await RepairFavoriteAsync(favorite, timeout.Token))
+                    repaired.Add(favorite.DisplayName);
+            }
+
+            _favoritesCheckedAt = DateTime.UtcNow;
+            SaveSettingsToDisk();
+            SaveLibrary();
+
+            if (repaired.Count == 1)
+                ShowToast(string.Format(CultureInfo.CurrentCulture, Text.FavoriteRepairedFormat, repaired[0]), 5);
+            else if (repaired.Count > 1)
+                ShowToast(string.Format(CultureInfo.CurrentCulture, Text.FavoritesRepairedFormat, repaired.Count), 5);
+        }
+        catch
+        {
+            // Offline or the catalog is busy: try again next time Skywave starts.
+        }
+    }
+
+    /// <summary>Swaps a broken favorite for a working entry of the same station. Returns true if it did.</summary>
+    private async Task<bool> RepairFavoriteAsync(Station favorite, CancellationToken token)
+    {
+        var candidates = await _client.FindByNameAsync(favorite.Name, token);
+        var replacement = candidates
+            .Where(c => c.StationUuid != favorite.StationUuid && c.LastCheckOk == 1 && IsSameStation(favorite, c))
+            .OrderByDescending(c => c.ClickCount)
+            .ThenByDescending(c => c.Bitrate)
+            .FirstOrDefault();
+
+        if (replacement is null)
+            return false;
+
+        var index = Favorites.IndexOf(favorite);
+        if (index < 0)
+            return false;
+
+        replacement.IsFavorite = true;
+        replacement.Logo ??= favorite.Logo;
+        Favorites[index] = replacement;
+
+        for (var i = 0; i < Recent.Count; i++)
+        {
+            if (Recent[i].StationUuid == favorite.StationUuid)
+                Recent[i] = replacement;
+        }
+
+        if (CurrentStation?.StationUuid == favorite.StationUuid)
+            CurrentStation = replacement;
+
+        _betterVersions.Remove(favorite.StationUuid);
+        LogoLoader.LoadFor([replacement]);
+        return true;
+    }
+
+    /// <summary>The current favorite failed again and again: look for a new link and play it.</summary>
+    private async Task RepairAndPlayAsync(Station station)
+    {
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            if (!await RepairFavoriteAsync(station, timeout.Token) || CurrentStation is not { } replacement)
+                return;
+
+            SaveLibrary();
+            ShowToast(string.Format(CultureInfo.CurrentCulture, Text.FavoriteRepairedFormat, replacement.DisplayName), 5);
+            StartPlayback(replacement);
+        }
+        catch
+        {
+            // Nothing better to offer; the station just stays stopped.
+        }
     }
 
     // ── Discover ───────────────────────────────────────────────────────────
