@@ -50,6 +50,12 @@ public partial class App : Application
             viewModel.MiniPlayerRequested += (_, _) => ShowMiniPlayer();
             viewModel.MainWindowRequested += (_, _) => ShowWindow();
             viewModel.SongStarted += (_, song) => ShowSongNotification(song);
+            viewModel.UpdateReadyToInstall += launch =>
+            {
+                // If starting the update fails, the error goes back to the settings screen and Skywave stays open.
+                launch();
+                desktop.Shutdown();
+            };
 
             _discord = new DiscordPresence(DiscordApplicationId);
             _discord.SetEnabled(viewModel.DiscordPresence);

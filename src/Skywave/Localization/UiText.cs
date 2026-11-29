@@ -23,7 +23,6 @@ public sealed class UiText
     public required string NoStation { get; init; }
     public required string DoubleClickHint { get; init; }
     public required string Connecting { get; init; }
-    public required string Live { get; init; }
     public required string PlaybackError { get; init; }
     public required string Stopped { get; init; }
 
@@ -72,6 +71,8 @@ public sealed class UiText
     public required string Cancel { get; init; }
     public required string Save { get; init; }
     public required string LanguageHelp { get; init; }
+    public required string SectionTheme { get; init; }
+    public required string ThemeHelp { get; init; }
     public required string SectionTray { get; init; }
     public required string TrayHelp { get; init; }
     public required string EqualizerHelp { get; init; }
@@ -83,6 +84,17 @@ public sealed class UiText
     public required string OpenGitHub { get; init; }
     public required string SupportKofi { get; init; }
     public required string AboutCredits { get; init; }
+    public required string SectionUpdates { get; init; }
+    public required string CheckUpdates { get; init; }
+    public required string CheckingUpdates { get; init; }
+    public required string UpToDate { get; init; }
+    public required string UpdateAvailableFormat { get; init; }
+    public required string UpdateInstallFormat { get; init; }
+    public required string UpdateDownloadFormat { get; init; }
+    public required string UpdateDownloadingFormat { get; init; }
+    public required string UpdateInstalling { get; init; }
+    public required string UpdateCancelled { get; init; }
+    public required string UpdateFailedFormat { get; init; }
     public required string SearchSubtitle { get; init; }
     public required string FavoritesSubtitle { get; init; }
     public required string RecentSubtitle { get; init; }
@@ -112,7 +124,6 @@ public sealed class UiText
         NoStation = "No station",
         DoubleClickHint = "Double-click a station to listen",
         Connecting = "Connecting…",
-        Live = "Live",
         PlaybackError = "This station could not be played",
         Stopped = "Stopped",
         Settings = "Settings",
@@ -158,6 +169,8 @@ public sealed class UiText
         Cancel = "Cancel",
         Save = "Save",
         LanguageHelp = "The language of the whole interface. Country names follow it too.",
+        SectionTheme = "Theme",
+        ThemeHelp = "The colors of Skywave. You can see each one right away; Save keeps it.",
         SectionTray = "System tray",
         TrayHelp = "Skywave keeps an icon in the tray to control it while the window is closed.",
         EqualizerHelp = "Shape the sound with one of the equalizer presets.",
@@ -169,6 +182,17 @@ public sealed class UiText
         OpenGitHub = "View on GitHub",
         SupportKofi = "Support on Ko-fi",
         AboutCredits = "Stations from Radio Browser · Audio by LibVLC · Interface built with Avalonia",
+        SectionUpdates = "Updates",
+        CheckUpdates = "Check for updates",
+        CheckingUpdates = "Checking for updates…",
+        UpToDate = "You have the latest version.",
+        UpdateAvailableFormat = "Skywave {0} is available.",
+        UpdateInstallFormat = "Update to {0}",
+        UpdateDownloadFormat = "Download {0}",
+        UpdateDownloadingFormat = "Downloading the update… {0}%",
+        UpdateInstalling = "Installing the update. Skywave will open again by itself.",
+        UpdateCancelled = "Update cancelled.",
+        UpdateFailedFormat = "Couldn't update: {0}",
         SearchSubtitle = "Find stations from all over the world",
         FavoritesSubtitle = "The stations you love, one click away",
         RecentSubtitle = "What you have been listening to",
@@ -201,7 +225,6 @@ public sealed class UiText
         NoStation = "Ninguna emisora",
         DoubleClickHint = "Haz doble clic en una emisora para escucharla",
         Connecting = "Conectando…",
-        Live = "En directo",
         PlaybackError = "No se pudo reproducir esta emisora",
         Stopped = "Detenido",
         Settings = "Ajustes",
@@ -247,6 +270,8 @@ public sealed class UiText
         Cancel = "Cancelar",
         Save = "Guardar",
         LanguageHelp = "El idioma de toda la interfaz. Los nombres de los países también lo siguen.",
+        SectionTheme = "Tema",
+        ThemeHelp = "Los colores de Skywave. Cada uno se ve al momento; Guardar lo deja puesto.",
         SectionTray = "Bandeja del sistema",
         TrayHelp = "Skywave deja un icono en la bandeja para controlarlo con la ventana cerrada.",
         EqualizerHelp = "Da forma al sonido con uno de los ajustes del ecualizador.",
@@ -258,6 +283,17 @@ public sealed class UiText
         OpenGitHub = "Ver en GitHub",
         SupportKofi = "Apoyar en Ko-fi",
         AboutCredits = "Emisoras de Radio Browser · Audio con LibVLC · Interfaz hecha con Avalonia",
+        SectionUpdates = "Actualizaciones",
+        CheckUpdates = "Buscar actualizaciones",
+        CheckingUpdates = "Buscando actualizaciones…",
+        UpToDate = "Tienes la última versión.",
+        UpdateAvailableFormat = "Está disponible Skywave {0}.",
+        UpdateInstallFormat = "Actualizar a {0}",
+        UpdateDownloadFormat = "Descargar {0}",
+        UpdateDownloadingFormat = "Descargando la actualización… {0} %",
+        UpdateInstalling = "Instalando la actualización. Skywave se volverá a abrir solo.",
+        UpdateCancelled = "Actualización cancelada.",
+        UpdateFailedFormat = "No se pudo actualizar: {0}",
         SearchSubtitle = "Encuentra emisoras de todo el mundo",
         FavoritesSubtitle = "Las emisoras que te gustan, a un clic",
         RecentSubtitle = "Lo que has estado escuchando",

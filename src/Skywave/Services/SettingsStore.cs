@@ -21,6 +21,9 @@ public sealed class AppSettings
     /// <summary>Show the station and song on the user's Discord profile.</summary>
     public bool DiscordPresence { get; set; } = true;
 
+    /// <summary>Color theme id.</summary>
+    public string? Theme { get; set; }
+
     /// <summary>Last position of the mini player on screen, in pixels.</summary>
     public int? MiniPlayerX { get; set; }
     public int? MiniPlayerY { get; set; }

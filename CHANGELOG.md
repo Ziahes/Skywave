@@ -9,6 +9,36 @@ All notable changes to Skywave are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-11-29
+
+Skywave now knows what's playing, and it shows.
+
+### Added
+
+- **Song recognition**: Skywave listens to a few seconds of the station and identifies the song
+  with Shazam. It checks again right after the song should end, using its length from Apple's
+  public catalog, so a new song shows up almost at once. No account needed.
+- **Album covers** on the Now playing page: the cover of the recognized song fills the artwork,
+  with the station logo small in the corner and the background tinted with its colors.
+- **Beating artwork**: the artwork on the Now playing page pulses with the bass of the music.
+- **Color themes**: besides the original Skywave theme, Amethyst, Emerald, Ember and Rose, and the
+  mood themes Sunset, Ocean and Forest. Pick one in Settings → General and see it straight away.
+- **Updates from the app**: Settings → About checks GitHub for a new version and installs it, from
+  the installer or the portable version, then opens Skywave again.
+
+### Changed
+
+- **Station logos**: when a station's logo is missing, broken or tiny, Skywave looks for a bigger
+  one on the station's website. Logos are kept in higher resolution and cached on disk, so they load
+  at once the next time.
+- The song shown is only the one Skywave recognizes; the texts stations send (often slogans or long
+  notices) are no longer displayed.
+- The "Live" label is gone from the player, and the station details line from the Now playing page.
+
+### Fixed
+
+- A long song name no longer overlaps the favorite button in the player bar.
+
 ## [0.5.0] - 2026-11-28
 
 A complete redesign, a real visualizer and Discord.
@@ -117,6 +147,7 @@ Skywave's first release.
 - Pinned `Tmds.DBus.Protocol` to 0.21.3 to avoid the vulnerability
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) inherited from Avalonia.
 
+[0.6.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.3.0

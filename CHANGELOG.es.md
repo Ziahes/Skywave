@@ -9,6 +9,38 @@ Todos los cambios importantes de Skywave se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [versionado semántico](https://semver.org/lang/es/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-11-29
+
+Skywave ya sabe qué suena, y se nota.
+
+### Añadido
+
+- **Reconocimiento de canciones**: Skywave escucha unos segundos de la emisora e identifica la
+  canción con Shazam. Vuelve a comprobar justo cuando la canción debería terminar, con su duración
+  sacada del catálogo público de Apple, así que la canción nueva aparece casi al momento. No hace
+  falta cuenta.
+- **Portadas de disco** en la página Reproduciendo: la portada de la canción reconocida ocupa la
+  carátula, con el logo de la emisora pequeño en la esquina y el fondo teñido con sus colores.
+- **Carátula que late**: la carátula de Reproduciendo late con los graves de la música.
+- **Temas de color**: además del tema original de Skywave, Amatista, Esmeralda, Brasa y Rosa, y los
+  temas con ambiente Atardecer, Océano y Bosque. Se eligen en Ajustes → General y se ven al momento.
+- **Actualizaciones desde la app**: Ajustes → Acerca de busca en GitHub una versión nueva y la
+  instala, tanto en la versión instalada como en la portable, y vuelve a abrir Skywave.
+
+### Cambiado
+
+- **Logos de las emisoras**: cuando el logo falta, está roto o es diminuto, Skywave busca uno más
+  grande en la web de la emisora. Los logos se guardan con más resolución y en disco, así que la
+  siguiente vez cargan al momento.
+- La canción que se muestra es solo la que reconoce Skywave; los textos que envían las emisoras
+  (muchas veces eslóganes o avisos largos) ya no aparecen.
+- Se ha quitado el texto "En directo" del reproductor y la línea de detalles de la emisora en
+  Reproduciendo.
+
+### Corregido
+
+- Un nombre de canción largo ya no se monta encima del botón de favorita en la barra del reproductor.
+
 ## [0.5.0] - 2026-11-28
 
 Un rediseño completo, un visualizador real y Discord.
@@ -124,6 +156,7 @@ Primera versión de Skywave.
 - Fijado `Tmds.DBus.Protocol` en 0.21.3 para evitar la vulnerabilidad
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
 
+[0.6.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.3.0

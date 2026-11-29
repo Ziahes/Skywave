@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using LibVLCSharp.Shared;
 using NAudio.Wave;
+using Skywave.Services.Recognition;
 
 namespace Skywave.Services;
 
@@ -28,20 +29,16 @@ public sealed class AudioPlayer : IDisposable
     private readonly BufferedWaveProvider _buffer;
     private readonly WaveOutEvent _output;
     private readonly SpectrumAnalyzer _analyzer = new(SampleRate);
-    private readonly Timer _nowPlayingTimer;
-    private readonly object _nowPlayingLock = new();
+    private readonly AudioCapture _capture = new(SampleRate, 14);
+    private readonly object _mediaLock = new();
     private byte[] _pcm = [];
     private Media? _media;
-    private string? _lastNowPlaying;
     private volatile bool _disposed;
     private int _volume = 70;
     private float _gain = 0.7f;
     private Equalizer? _equalizer;
 
     public event EventHandler<PlaybackState>? StateChanged;
-
-    /// <summary>Raised with the song title sent by the station, or null when there is none.</summary>
-    public event EventHandler<string?>? NowPlayingChanged;
 
     public AudioPlayer()
     {
@@ -59,7 +56,7 @@ public sealed class AudioPlayer : IDisposable
             ReadFully = true,
         };
         _output = new WaveOutEvent { DesiredLatency = 150 };
-        _output.Init(new AnalyzingWaveProvider(_buffer, _analyzer, () => _gain));
+        _output.Init(new AnalyzingWaveProvider(_buffer, _analyzer, _capture, () => _gain));
         _output.Play();
 
         _player.SetAudioFormat("S16N", SampleRate, Channels);
@@ -82,9 +79,6 @@ public sealed class AudioPlayer : IDisposable
                 .Select(i => probe.PresetName((uint)i) ?? $"Preset {i + 1}")
                 .ToList();
         }
-
-        // Not every stream raises LibVLC's meta event reliably, so also check the title periodically.
-        _nowPlayingTimer = new Timer(_ => CheckNowPlaying(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
     }
 
     /// <summary>LibVLC's built-in equalizer presets, in English.</summary>
@@ -132,26 +126,29 @@ public sealed class AudioPlayer : IDisposable
         return true;
     }
 
+    /// <summary>
+    /// The last seconds of what has actually been heard, at 16 kHz mono, for song recognition.
+    /// Null until that much has played since the station started.
+    /// </summary>
+    public short[]? GetRecentAudio(int seconds) => _capture.GetRecent16k(seconds);
+
     public void Play(string url)
     {
         var media = new Media(_libVlc, new Uri(url));
-        media.MetaChanged += OnMetaChanged;
 
         Media? previous;
-        lock (_nowPlayingLock)
+        lock (_mediaLock)
         {
             previous = _media;
             _media = media;
         }
 
-        ResetNowPlaying();
         ClearAudio();
         _player.Play(media);
 
         if (previous is not null)
         {
-            previous.MetaChanged -= OnMetaChanged;
-            lock (_nowPlayingLock)
+            lock (_mediaLock)
                 previous.Dispose();
         }
     }
@@ -160,13 +157,13 @@ public sealed class AudioPlayer : IDisposable
     {
         _player.Stop();
         ClearAudio();
-        ResetNowPlaying();
     }
 
     private void ClearAudio()
     {
         _buffer.ClearBuffer();
         _analyzer.Clear();
+        _capture.Clear();
     }
 
     // ── Audio callbacks (LibVLC thread) ─────────────────────────────────────
@@ -202,65 +199,18 @@ public sealed class AudioPlayer : IDisposable
     // because LibVLC sends its own default again every time playback restarts.
     private void OnAudioVolume(IntPtr data, float volume, bool mute) { }
 
-    // ── Now playing ────────────────────────────────────────────────────────
-
-    private void OnMetaChanged(object? sender, MediaMetaChangedEventArgs e)
-    {
-        if (e.MetadataType == MetadataType.NowPlaying)
-            CheckNowPlaying();
-    }
-
-    private void CheckNowPlaying()
-    {
-        if (_disposed || !_player.IsPlaying)
-            return;
-
-        string? title;
-        lock (_nowPlayingLock)
-        {
-            if (_media is null)
-                return;
-
-            title = Clean(_media.Meta(MetadataType.NowPlaying));
-            if (title == _lastNowPlaying)
-                return;
-            _lastNowPlaying = title;
-        }
-
-        NowPlayingChanged?.Invoke(this, title);
-    }
-
-    private void ResetNowPlaying()
-    {
-        lock (_nowPlayingLock)
-            _lastNowPlaying = null;
-
-        NowPlayingChanged?.Invoke(this, null);
-    }
-
-    private static string? Clean(string? text)
-    {
-        var value = text?.Trim();
-        return string.IsNullOrEmpty(value) || value is "-" ? null : value;
-    }
-
     private void Raise(PlaybackState state) => StateChanged?.Invoke(this, state);
 
     public void Dispose()
     {
         _disposed = true;
-        _nowPlayingTimer.Dispose();
         _player.Stop();
         _player.Dispose();
         _equalizer?.Dispose();
-        lock (_nowPlayingLock)
+        lock (_mediaLock)
         {
-            if (_media is not null)
-            {
-                _media.MetaChanged -= OnMetaChanged;
-                _media.Dispose();
-                _media = null;
-            }
+            _media?.Dispose();
+            _media = null;
         }
         _libVlc.Dispose();
         _output.Stop();
@@ -270,8 +220,8 @@ public sealed class AudioPlayer : IDisposable
     /// <summary>
     /// Passes audio to the speakers: the analyzer hears it first, then the volume is applied.
     /// </summary>
-    private sealed class AnalyzingWaveProvider(IWaveProvider source, SpectrumAnalyzer analyzer, Func<float> gain)
-        : IWaveProvider
+    private sealed class AnalyzingWaveProvider(
+        IWaveProvider source, SpectrumAnalyzer analyzer, AudioCapture capture, Func<float> gain) : IWaveProvider
     {
         public WaveFormat WaveFormat => source.WaveFormat;
 
@@ -283,6 +233,7 @@ public sealed class AudioPlayer : IDisposable
 
             var samples = MemoryMarshal.Cast<byte, short>(buffer.AsSpan(offset, read));
             analyzer.AddStereoSamples(samples);
+            capture.AddStereo(samples);
 
             var level = gain();
             if (level < 0.999f)

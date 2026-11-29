@@ -1,12 +1,15 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Skywave.Localization;
 using Skywave.Models;
 using Skywave.Services;
+using Skywave.Services.Recognition;
+using Skywave.Themes;
 using Skywave.Views;
 
 namespace Skywave.ViewModels;
@@ -40,6 +43,22 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
 
     private readonly RadioBrowserClient _client = new();
     private readonly AudioPlayer _player = new();
+    private readonly ShazamClient _shazam = new();
+    private CancellationTokenSource? _recognitionCts;
+
+    // Song recognition timing: wait for enough audio, then check again while the station plays.
+    // The first try uses a shorter piece of audio so the song shows up soon after pressing play.
+    private const int FirstRecognitionSeconds = 6;
+    private const int RecognitionSeconds = 10;
+    private static readonly TimeSpan FirstRecognitionDelay = TimeSpan.FromSeconds(7);
+    // When the song's length is known, the next check comes right after it should end,
+    // but never later than this, in case the station cuts the song short.
+    private static readonly TimeSpan MaxAfterMatchDelay = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan MinAfterMatchDelay = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan SongEndMargin = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan UnknownLengthDelay = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan AfterNoMatchDelay = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan AfterErrorDelay = TimeSpan.FromSeconds(60);
     private CancellationTokenSource? _searchCts;
     private SearchStatus _searchStatus;
     private int _resultCount;
@@ -88,6 +107,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         Text = UiText.FromCode(settings.Language);
         LanguageIndex = IndexOf(Text);
         ApplyCulture();
+        ThemeManager.SetLanguage(Text.Code);
+        _themeId = ThemeManager.Find(settings.Theme).Id;
+        ThemeManager.Apply(_themeId);
         RebuildFilterOptions();
         Volume = Math.Clamp(settings.Volume, 0, 100);
         CloseToTray = settings.CloseToTray;
@@ -110,7 +132,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         Songs.CollectionChanged += (_, _) => OnListChanged();
 
         _player.StateChanged += (_, state) => Dispatcher.UIThread.Post(() => PlaybackState = state);
-        _player.NowPlayingChanged += (_, title) => Dispatcher.UIThread.Post(() => NowPlaying = title);
 
         // Start with the most popular stations so the window is never empty.
         SearchCommand.Execute(null);
@@ -195,8 +216,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
 
     public bool ShowPageHeader => SelectedTab != NowPlayingTab;
 
-    public string CurrentStationDetails => CurrentStation?.Subtitle ?? "";
-
     public bool HasToast => !string.IsNullOrEmpty(Toast);
 
     public bool HasItems => IsNowPlayingTab || (IsSongsTab ? Songs.Count > 0 : VisibleStations.Count > 0);
@@ -237,12 +256,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         _ when _isReconnecting && PlaybackState != PlaybackState.Connecting => string.Format(
             CultureInfo.CurrentCulture, Text.ReconnectingFormat, _reconnectAttempts, ReconnectDelays.Length),
         PlaybackState.Connecting => Text.Connecting,
-        PlaybackState.Playing => Text.Live,
+        PlaybackState.Playing => "",
         PlaybackState.Error => Text.PlaybackError,
         _ when CurrentStation is null => Text.DoubleClickHint,
         _ when !_hasPlayedThisSession => Text.ResumeHint,
         _ => Text.Stopped,
     };
+
+    public bool HasPlaybackLabel => !string.IsNullOrEmpty(PlaybackLabel);
+
+    /// <summary>The mini player shows the state line only while no song is known.</summary>
+    public bool ShowMiniPlaybackLabel => HasPlaybackLabel && !HasNowPlaying;
 
     partial void OnSelectedTabChanged(int value)
     {
@@ -285,12 +309,34 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         EditCloseToTray = CloseToTray;
         EditShowSongNotifications = ShowSongNotifications;
         EditDiscordPresence = DiscordPresence;
+        EditTheme = ThemeManager.Find(_themeId);
         SettingsTabIndex = 0;
         IsSettingsOpen = true;
     }
 
     [RelayCommand]
-    private void CancelSettings() => IsSettingsOpen = false;
+    private void CancelSettings()
+    {
+        IsSettingsOpen = false;
+        // Undo the preview of a theme that was not saved.
+        ThemeManager.Apply(_themeId);
+    }
+
+    // ───────────────────────── Themes ─────────────────────────
+
+    private string _themeId = ThemeManager.DefaultId;
+
+    public IReadOnlyList<SkywaveTheme> Themes => ThemeManager.Themes;
+
+    [ObservableProperty]
+    private SkywaveTheme? _editTheme;
+
+    // Picking a theme in the settings shows it straight away.
+    partial void OnEditThemeChanged(SkywaveTheme? value)
+    {
+        if (value is not null && IsSettingsOpen)
+            ThemeManager.Apply(value.Id);
+    }
 
     [RelayCommand]
     private void SaveSettings()
@@ -301,6 +347,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         ShowSongNotifications = EditShowSongNotifications;
         DiscordPresence = EditDiscordPresence;
         LanguageIndex = EditLanguageIndex;
+        _themeId = EditTheme?.Id ?? ThemeManager.DefaultId;
+        ThemeManager.Apply(_themeId);
         if (equalizer >= 0)
             EqualizerIndex = equalizer;
 
@@ -314,6 +362,140 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     [RelayCommand]
     private void OpenKofi() => OpenUrl("https://ko-fi.com/ziahes");
 
+    // ───────────────────────── Updates ─────────────────────────
+
+    private static readonly HttpClient UpdateHttp = new() { Timeout = Timeout.InfiniteTimeSpan };
+
+    public static Version CurrentVersion { get; } =
+        typeof(MainWindowViewModel).Assembly.GetName().Version ?? new Version(0, 0, 0);
+
+    private readonly InstallKind _installKind = AppUpdater.DetectInstallKind();
+    private CancellationTokenSource? _updateCts;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckUpdatesCommand))]
+    private bool _isCheckingUpdates;
+
+    [ObservableProperty]
+    private string? _updateStatus;
+
+    [ObservableProperty]
+    private UpdateInfo? _availableUpdate;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckUpdatesCommand))]
+    private bool _isDownloadingUpdate;
+
+    [ObservableProperty]
+    private double _updateProgress;
+
+    public bool HasUpdateStatus => !string.IsNullOrEmpty(UpdateStatus);
+
+    public bool HasUpdate => AvailableUpdate is { IsNewer: true } && !IsDownloadingUpdate;
+
+    /// <summary>Skywave can update itself; otherwise the button opens the release page.</summary>
+    private bool CanSelfUpdate => AvailableUpdate is { } update && AppUpdater.AssetFor(update, _installKind) is not null;
+
+    public string UpdateButtonText => AvailableUpdate is null
+        ? string.Empty
+        : string.Format(CultureInfo.CurrentCulture,
+            CanSelfUpdate ? Text.UpdateInstallFormat : Text.UpdateDownloadFormat, AvailableUpdate.LatestTag);
+
+    /// <summary>The update is ready: the app must start it and close.</summary>
+    public event Action<Action>? UpdateReadyToInstall;
+
+    partial void OnUpdateStatusChanged(string? value) => OnPropertyChanged(nameof(HasUpdateStatus));
+
+    partial void OnAvailableUpdateChanged(UpdateInfo? value)
+    {
+        OnPropertyChanged(nameof(HasUpdate));
+        OnPropertyChanged(nameof(UpdateButtonText));
+    }
+
+    partial void OnIsDownloadingUpdateChanged(bool value) => OnPropertyChanged(nameof(HasUpdate));
+
+    private bool CanCheckUpdates() => !IsCheckingUpdates && !IsDownloadingUpdate;
+
+    [RelayCommand(CanExecute = nameof(CanCheckUpdates))]
+    private async Task CheckUpdatesAsync()
+    {
+        IsCheckingUpdates = true;
+        AvailableUpdate = null;
+        UpdateStatus = Text.CheckingUpdates;
+
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            var update = await UpdateChecker.CheckAsync(UpdateHttp, CurrentVersion, timeout.Token);
+            AvailableUpdate = update;
+            UpdateStatus = update.IsNewer
+                ? string.Format(CultureInfo.CurrentCulture, Text.UpdateAvailableFormat, update.LatestTag)
+                : Text.UpToDate;
+        }
+        catch (Exception ex)
+        {
+            UpdateStatus = string.Format(CultureInfo.CurrentCulture, Text.UpdateFailedFormat,
+                ex is OperationCanceledException ? "timeout" : ex.Message);
+        }
+        finally
+        {
+            IsCheckingUpdates = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenUpdateAsync()
+    {
+        if (AvailableUpdate is not { } update)
+            return;
+
+        var asset = AppUpdater.AssetFor(update, _installKind);
+        if (asset is null)
+        {
+            // No automatic update possible here: open the release page.
+            OpenUrl(update.ReleaseUrl);
+            return;
+        }
+
+        IsDownloadingUpdate = true;
+        UpdateProgress = 0;
+        UpdateStatus = string.Format(CultureInfo.CurrentCulture, Text.UpdateDownloadingFormat, 0);
+        var cts = new CancellationTokenSource();
+        _updateCts = cts;
+
+        try
+        {
+            var destination = AppUpdater.DownloadPathFor(asset);
+            var progress = new Progress<double>(value =>
+            {
+                UpdateProgress = value * 100;
+                UpdateStatus = string.Format(CultureInfo.CurrentCulture, Text.UpdateDownloadingFormat, (int)(value * 100));
+            });
+            await AppUpdater.DownloadAsync(UpdateHttp, asset, destination, progress, cts.Token);
+
+            UpdateStatus = Text.UpdateInstalling;
+            var kind = _installKind;
+            UpdateReadyToInstall?.Invoke(() => AppUpdater.Launch(destination, kind));
+        }
+        catch (OperationCanceledException)
+        {
+            UpdateStatus = Text.UpdateCancelled;
+        }
+        catch (Exception ex)
+        {
+            UpdateStatus = string.Format(CultureInfo.CurrentCulture, Text.UpdateFailedFormat, ex.Message);
+        }
+        finally
+        {
+            IsDownloadingUpdate = false;
+            _updateCts = null;
+            cts.Dispose();
+        }
+    }
+
+    [RelayCommand]
+    private void CancelUpdate() => _updateCts?.Cancel();
+
     private void SaveSettingsToDisk() => SettingsStore.Save(new AppSettings
     {
         Volume = Volume,
@@ -321,6 +503,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         CloseToTray = CloseToTray,
         ShowSongNotifications = ShowSongNotifications,
         DiscordPresence = DiscordPresence,
+        Theme = _themeId,
         EqualizerPreset = _appliedEqualizerIndex - 1,
         MiniPlayerX = MiniPlayerX,
         MiniPlayerY = MiniPlayerY,
@@ -338,10 +521,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         OnPropertyChanged(nameof(PageTitle));
         OnPropertyChanged(nameof(PageSubtitle));
         OnPropertyChanged(nameof(VersionText));
+        OnPropertyChanged(nameof(UpdateButtonText));
+        ThemeManager.SetLanguage(value.Code);
         ApplyCulture();
         RebuildFilterOptions();
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(PlaybackLabel));
+        OnPropertyChanged(nameof(HasPlaybackLabel));
+        OnPropertyChanged(nameof(ShowMiniPlaybackLabel));
         OnPropertyChanged(nameof(CurrentStationName));
         OnPropertyChanged(nameof(EmptyHintText));
     }
@@ -358,9 +545,43 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
             SearchCommand.Execute(null);
     }
 
+    // ── Song cover ─────────────────────────────────────────────────────────
+
+    private string? _songCoverUrl;
+
+    /// <summary>Album cover of the recognized song, shown on the Now Playing page.</summary>
+    [ObservableProperty]
+    private Bitmap? _songCover;
+
+    public bool HasSongCover => SongCover is not null;
+
+    partial void OnSongCoverChanged(Bitmap? value) => OnPropertyChanged(nameof(HasSongCover));
+
+    private async void ShowSongCover(string? url)
+    {
+        if (url == _songCoverUrl)
+            return;
+
+        _songCoverUrl = url;
+        if (url is null)
+        {
+            SongCover = null;
+            return;
+        }
+
+        var cover = await LogoLoader.LoadCoverAsync(url);
+
+        // Only if the song did not change while the cover was downloading.
+        if (url == _songCoverUrl)
+            SongCover = cover;
+    }
+
     partial void OnNowPlayingChanged(string? value)
     {
         OnPropertyChanged(nameof(HasNowPlaying));
+        if (string.IsNullOrEmpty(value))
+            ShowSongCover(null);
+        OnPropertyChanged(nameof(ShowMiniPlaybackLabel));
 
         if (string.IsNullOrEmpty(value) || CurrentStation is not { } station)
             return;
@@ -487,6 +708,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
 
         OnPropertyChanged(nameof(IsPlaying));
         OnPropertyChanged(nameof(PlaybackLabel));
+        OnPropertyChanged(nameof(HasPlaybackLabel));
+        OnPropertyChanged(nameof(ShowMiniPlaybackLabel));
     }
 
     /// <summary>
@@ -543,16 +766,20 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     {
         _wantsPlayback = false;
         CancelReconnect();
+        CancelRecognition();
         _player.Stop();
         OnPropertyChanged(nameof(IsPlaying));
         OnPropertyChanged(nameof(PlaybackLabel));
+        OnPropertyChanged(nameof(HasPlaybackLabel));
+        OnPropertyChanged(nameof(ShowMiniPlaybackLabel));
     }
 
     partial void OnCurrentStationChanged(Station? value)
     {
-        OnPropertyChanged(nameof(CurrentStationDetails));
         OnPropertyChanged(nameof(CurrentStationName));
         OnPropertyChanged(nameof(PlaybackLabel));
+        OnPropertyChanged(nameof(HasPlaybackLabel));
+        OnPropertyChanged(nameof(ShowMiniPlaybackLabel));
         OnPropertyChanged(nameof(HasCurrentStation));
         OnPropertyChanged(nameof(IsCurrentFavorite));
     }
@@ -794,6 +1021,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         _hasPlayedThisSession = true;
         CurrentStation = station;
         _player.Play(station.StreamUrl);
+        RestartRecognition();
         _ = _client.RegisterClickAsync(station.StationUuid);
 
         AddToRecent(station);
@@ -847,9 +1075,112 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         SaveLibrary();
     }
 
+    // ── Song recognition ───────────────────────────────────────────────────
+
+    private void RestartRecognition()
+    {
+        CancelRecognition();
+        NowPlaying = null;
+        _recognitionCts = new CancellationTokenSource();
+        _ = RecognitionLoopAsync(_recognitionCts.Token);
+    }
+
+    private void CancelRecognition()
+    {
+        _recognitionCts?.Cancel();
+        _recognitionCts?.Dispose();
+        _recognitionCts = null;
+    }
+
+    /// <summary>
+    /// While a station plays, listens to the last seconds of audio and asks Shazam what is playing.
+    /// The texts stations send themselves are ignored: they are often slogans or long notices.
+    /// When nothing is recognized, or Shazam stops answering, only the station name is shown.
+    /// </summary>
+    private async Task RecognitionLoopAsync(CancellationToken token)
+    {
+        var delay = FirstRecognitionDelay;
+        var seconds = FirstRecognitionSeconds;
+
+        while (!token.IsCancellationRequested)
+        {
+            try
+            {
+                await Task.Delay(delay, token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+
+            if (PlaybackState != PlaybackState.Playing)
+            {
+                delay = TimeSpan.FromSeconds(5);
+                continue;
+            }
+
+            var capturedAt = DateTime.UtcNow;
+            var audio = _player.GetRecentAudio(seconds);
+            if (audio is null)
+            {
+                delay = TimeSpan.FromSeconds(4);
+                continue;
+            }
+
+            try
+            {
+                var song = await _shazam.RecognizeAsync(audio, token);
+                if (token.IsCancellationRequested)
+                    return;
+
+                NowPlaying = song?.Display;
+                ShowSongCover(song?.CoverUrl);
+
+                delay = song is null
+                    ? (seconds < RecognitionSeconds ? TimeSpan.FromSeconds(4) : AfterNoMatchDelay)
+                    : await DelayUntilSongEndsAsync(song, seconds, capturedAt, token);
+                seconds = RecognitionSeconds;
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                return;
+            }
+            catch
+            {
+                // Network trouble or Shazam refusing: try again later, quietly.
+                NowPlaying = null;
+                delay = AfterErrorDelay;
+            }
+        }
+    }
+
+    /// <summary>
+    /// How long to wait before checking again: just after the song should end when its length is known.
+    /// </summary>
+    private async Task<TimeSpan> DelayUntilSongEndsAsync(RecognizedSong song, int seconds, DateTime capturedAt,
+        CancellationToken token)
+    {
+        if (song.Offset is not { } offset || song.AppleId is not { } appleId)
+            return UnknownLengthDelay;
+
+        var duration = await _shazam.GetDurationAsync(appleId, token);
+        if (duration is null)
+            return UnknownLengthDelay;
+
+        // The audio sent ended at "capturedAt", "seconds" after the matched offset.
+        var position = offset + TimeSpan.FromSeconds(seconds) + (DateTime.UtcNow - capturedAt);
+        var remaining = duration.Value - position + SongEndMargin;
+
+        if (remaining < MinAfterMatchDelay)
+            return MinAfterMatchDelay;
+        return remaining > MaxAfterMatchDelay ? MaxAfterMatchDelay : remaining;
+    }
+
     public void Dispose()
     {
         _toastTimer?.Dispose();
+        CancelRecognition();
+        _shazam.Dispose();
         _wantsPlayback = false;
         CancelReconnect();
         SaveSettingsToDisk();

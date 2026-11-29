@@ -18,7 +18,10 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 ## ✨ Funciones
 
 - 🎨 **Diseño al estilo Spotify**: barra lateral de arriba abajo, tarjetas de emisoras con logos grandes y animaciones suaves.
-- 💿 **Página Reproduciendo**: la carátula de la emisora en grande, sobre un fondo difuminado con sus colores.
+- 🎤 **Reconocimiento de canciones**: Skywave escucha la emisora y te dice qué canción suena, con la portada del disco.
+- 💿 **Página Reproduciendo**: la portada del disco o la carátula de la emisora en grande, latiendo con los graves, sobre un fondo difuminado con sus colores.
+- 🌈 **Temas de color**: Skywave y siete más, como Amatista, Esmeralda, Atardecer u Océano, con vista previa al momento.
+- ⬆️ **Actualizaciones desde la app**: busca una versión nueva e instálala sin salir de Skywave.
 - 📊 **Visualizador en tiempo real**: barras de frecuencia que siguen la música, en el reproductor, en Reproduciendo y en el mini reproductor.
 - 🎮 **Discord**: muestra "Escuchando Skywave" con la emisora, la canción y el logo en tu perfil de Discord.
 - 🔎 **Búsqueda de emisoras** por nombre, con desplegables de país y género sacados del catálogo real.
@@ -26,8 +29,7 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 - ❤️ **Favoritas**: guarda tus emisoras con un corazón y tenlas a un clic.
 - 🕘 **Recientes**: tu historial de escucha, listo para volver a sonar.
 - ⏯️ **Sigue donde lo dejaste**: tu última emisora te espera al abrir Skywave.
-- 🖼️ **Logos de las emisoras** en la lista y en el reproductor.
-- 🎵 **Canción actual**: muestra lo que suena (o lo que envíe la emisora) a medida que cambia.
+- 🖼️ **Logos de las emisoras** en la lista y en el reproductor, buscados en la mejor calidad posible.
 - 📋 **Copia o busca la canción** en YouTube o Spotify con un clic.
 - 📜 **Historial de canciones**: las últimas 100 canciones que has escuchado, con su emisora y su hora.
 - 🗔 **Vive en la bandeja**: sigue sonando al cerrar la ventana, con controles desde el icono.
@@ -86,7 +88,8 @@ Skywave/
 │  └─ Skywave/            App de Avalonia (MVVM)
 │     ├─ Localization/    Textos en inglés y español
 │     ├─ Models/
-│     ├─ Services/        Radio Browser, audio y análisis de frecuencias, teclas multimedia, Discord y ajustes
+│     ├─ Services/        Radio Browser, audio y análisis de frecuencias, reconocimiento de canciones, actualizaciones, Discord y ajustes
+│     ├─ Themes/          Temas de color
 │     ├─ ViewModels/
 │     ├─ Views/           Ventana principal, mini reproductor, aviso de canción y visualizador
 │     └─ Assets/
@@ -99,7 +102,8 @@ Skywave/
 
 - Windows: `%APPDATA%\Skywave\`
 
-Dentro encontrarás `settings.json`, con tu volumen y tu idioma, y `library.json`, con tus favoritas, tus emisoras recientes y el historial de canciones.
+Dentro encontrarás `settings.json`, con tu volumen, tu idioma y tu tema, y `library.json`, con tus favoritas, tus emisoras recientes y el historial de canciones.
+Los logos de las emisoras se guardan en `%LOCALAPPDATA%\Skywave\Logos\`.
 
 ## 🙌 Créditos
 
@@ -107,6 +111,8 @@ Dentro encontrarás `settings.json`, con tu volumen y tu idioma, y `library.json
 - Reproducción de audio con [LibVLC](https://www.videolan.org/vlc/libvlc.html) a través de [LibVLCSharp](https://code.videolan.org/videolan/LibVLCSharp) (LGPL-2.1).
 - Salida y análisis de audio con [NAudio](https://github.com/naudio/NAudio).
 - Interfaz hecha con [Avalonia](https://avaloniaui.net).
+- Reconocimiento de canciones adaptado de [ShazamIO](https://github.com/shazamio/ShazamIO) y [shazamio-core](https://github.com/shazamio/shazamio-core) (MIT). Ver [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+  Skywave no está afiliado a Shazam ni a Apple; el reconocimiento usa un servicio no oficial que puede dejar de funcionar en cualquier momento.
 
 ## ☕ Apoyo
 

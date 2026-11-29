@@ -12,17 +12,17 @@
         ShowActivated="False"
         SystemDecorations="None"
         WindowStartupLocation="Manual"
-        Background="#161B24">
+        Background="{DynamicResource NotificationBrush}">
 
-  <Border BorderBrush="#2A3446" BorderThickness="1" Padding="12,10" Cursor="Hand"
+  <Border BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1" Padding="12,10" Cursor="Hand"
           PointerPressed="OnPointerPressed">
     <Grid ColumnDefinitions="Auto,*">
       <Border Width="56" Height="56" Margin="0,0,12,0" VerticalAlignment="Center"
-              CornerRadius="8" ClipToBounds="True" Background="#1E2633">
+              CornerRadius="8" ClipToBounds="True" Background="{DynamicResource TileBrush}">
         <Panel>
           <TextBlock Text="{Binding Initial}"
                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                     FontSize="20" FontWeight="SemiBold" Foreground="#4FA3FF"
+                     FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
                      IsVisible="{Binding !HasLogo}" />
           <Border Background="#F2F4F8" Padding="4" IsVisible="{Binding HasLogo}">
             <Image Source="{Binding Logo}" Stretch="Uniform" />
@@ -31,10 +31,10 @@
       </Border>
 
       <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-        <TextBlock Text="{Binding Header}" FontSize="11" Foreground="#8A94A6" />
-        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="#4FA3FF"
+        <TextBlock Text="{Binding Header}" FontSize="11" Foreground="{DynamicResource MutedBrush}" />
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
                    TextTrimming="CharacterEllipsis" />
-        <TextBlock Text="{Binding StationName}" FontSize="12" Foreground="#8A94A6"
+        <TextBlock Text="{Binding StationName}" FontSize="12" Foreground="{DynamicResource MutedBrush}"
                    TextTrimming="CharacterEllipsis" />
       </StackPanel>
     </Grid>

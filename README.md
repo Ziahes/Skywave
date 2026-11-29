@@ -18,7 +18,10 @@ so you can find a station by name, country or genre and start listening in secon
 ## ✨ Features
 
 - 🎨 **Spotify-style design**: a full-height sidebar, station cards with big logos and smooth animations.
-- 💿 **Now playing page**: the station artwork in large, over a blurred background in its own colors.
+- 🎤 **Song recognition**: Skywave listens to the station and tells you which song is playing, with its album cover.
+- 💿 **Now playing page**: the album cover or station artwork in large, beating with the bass, over a blurred background in its own colors.
+- 🌈 **Color themes**: Skywave plus seven more, like Amethyst, Emerald, Sunset or Ocean, previewed live.
+- ⬆️ **Updates from the app**: check for a new version and install it without leaving Skywave.
 - 📊 **Real-time visualizer**: frequency bars that follow the music, in the player, the Now playing page and the mini player.
 - 🎮 **Discord**: shows "Listening to Skywave" with the station, song and logo on your Discord profile.
 - 🔎 **Station search** by name, with country and genre dropdowns built from the real catalog.
@@ -26,8 +29,7 @@ so you can find a station by name, country or genre and start listening in secon
 - ❤️ **Favorites**: save your stations with a heart and keep them one click away.
 - 🕘 **Recent stations**: your listening history, ready to play again.
 - ⏯️ **Pick up where you left off**: your last station is waiting when you open Skywave.
-- 🖼️ **Station logos** in the list and in the player.
-- 🎵 **Now playing**: shows the current song (or whatever the station sends) as it changes.
+- 🖼️ **Station logos** in the list and in the player, looked up in the best quality available.
 - 📋 **Copy or search the song** on YouTube or Spotify with one click.
 - 📜 **Song history**: the last 100 songs you heard, with their station and time.
 - 🗔 **Lives in the tray**: keeps playing when you close the window, with controls from the tray icon.
@@ -86,7 +88,8 @@ Skywave/
 │  └─ Skywave/            Avalonia app (MVVM)
 │     ├─ Localization/    English and Spanish texts
 │     ├─ Models/
-│     ├─ Services/        Radio Browser, audio and spectrum analysis, media keys, Discord and settings
+│     ├─ Services/        Radio Browser, audio and spectrum analysis, song recognition, updates, Discord and settings
+│     ├─ Themes/          Color themes
 │     ├─ ViewModels/
 │     ├─ Views/           Main window, mini player, song notice and visualizer
 │     └─ Assets/
@@ -99,7 +102,8 @@ Skywave/
 
 - Windows: `%APPDATA%\Skywave\`
 
-Inside you will find `settings.json`, with your volume and language, and `library.json`, with your favorites, recent stations and song history.
+Inside you will find `settings.json`, with your volume, language and theme, and `library.json`, with your favorites, recent stations and song history.
+Station logos are cached in `%LOCALAPPDATA%\Skywave\Logos\`.
 
 ## 🙌 Credits
 
@@ -107,6 +111,8 @@ Inside you will find `settings.json`, with your volume and language, and `librar
 - Audio playback by [LibVLC](https://www.videolan.org/vlc/libvlc.html) through [LibVLCSharp](https://code.videolan.org/videolan/LibVLCSharp) (LGPL-2.1).
 - Audio output and analysis with [NAudio](https://github.com/naudio/NAudio).
 - Interface built with [Avalonia](https://avaloniaui.net).
+- Song recognition adapted from [ShazamIO](https://github.com/shazamio/ShazamIO) and [shazamio-core](https://github.com/shazamio/shazamio-core) (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+  Skywave is not affiliated with Shazam or Apple; recognition uses an unofficial service that may stop working at any time.
 
 ## ☕ Support
 

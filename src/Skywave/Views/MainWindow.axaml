@@ -3,6 +3,7 @@
         xmlns:vm="using:Skywave.ViewModels"
         xmlns:m="using:Skywave.Models"
         xmlns:v="using:Skywave.Views"
+        xmlns:t="using:Skywave.Themes"
         x:Class="Skywave.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Skywave"
@@ -10,7 +11,7 @@
         Width="1120" Height="740"
         MinWidth="880" MinHeight="580"
         WindowStartupLocation="CenterScreen"
-        Background="#0F1218">
+        Background="{DynamicResource WindowBrush}">
 
   <Window.Resources>
     <StreamGeometry x:Key="HeartFilled">M12,21.35l-1.45-1.32C5.4,15.36,2,12.28,2,8.5C2,5.42,4.42,3,7.5,3c1.74,0,3.41,0.81,4.5,2.09C13.09,3.81,14.76,3,16.5,3C19.58,3,22,5.42,22,8.5c0,3.78-3.4,6.86-8.55,11.54L12,21.35z</StreamGeometry>
@@ -26,9 +27,6 @@
     <StreamGeometry x:Key="StopIcon">M7,7 L17,7 L17,17 L7,17 Z</StreamGeometry>
     <StreamGeometry x:Key="VolumeIcon">M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z</StreamGeometry>
     <SolidColorBrush x:Key="FavoriteBrush" Color="#FF6B8A" />
-    <SolidColorBrush x:Key="AccentBrush" Color="#4FA3FF" />
-    <SolidColorBrush x:Key="MutedBrush" Color="#8A94A6" />
-    <SolidColorBrush x:Key="FaintBrush" Color="#5C6678" />
   </Window.Resources>
 
   <Window.Styles>
@@ -36,11 +34,11 @@
     <Style Selector="TextBlock.section">
       <Setter Property="FontSize" Value="12" />
       <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
       <Setter Property="Margin" Value="0,18,0,6" />
     </Style>
     <Style Selector="TextBlock.muted">
-      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
       <Setter Property="FontSize" Value="12" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
@@ -58,7 +56,7 @@
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="6,2" />
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
@@ -71,18 +69,18 @@
       <Setter Property="Margin" Value="0,2" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#9AA4B5" />
+      <Setter Property="Foreground" Value="{DynamicResource NavTextBrush}" />
     </Style>
     <Style Selector="ListBox.nav ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#161D29" />
-      <Setter Property="Foreground" Value="#E6EAF0" />
+      <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
     <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#1C2431" />
-      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextStrongBrush}" />
     </Style>
     <Style Selector="ListBox.nav ListBoxItem:selected PathIcon">
-      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="Button.sidebar">
       <Setter Property="Background" Value="Transparent" />
@@ -90,14 +88,14 @@
       <Setter Property="Padding" Value="14,11" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#9AA4B5" />
+      <Setter Property="Foreground" Value="{DynamicResource NavTextBrush}" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Left" />
     </Style>
 
     <!-- Search capsule -->
     <Style Selector="Border.capsule">
-      <Setter Property="Background" Value="#1C2330" />
+      <Setter Property="Background" Value="{DynamicResource InputBrush}" />
       <Setter Property="CornerRadius" Value="22" />
       <Setter Property="Height" Value="44" />
       <Setter Property="Padding" Value="16,0,8,0" />
@@ -123,7 +121,7 @@
     <Style Selector="ComboBox.pill">
       <Setter Property="Height" Value="44" />
       <Setter Property="CornerRadius" Value="22" />
-      <Setter Property="Background" Value="#1C2330" />
+      <Setter Property="Background" Value="{DynamicResource InputBrush}" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="16,0,8,0" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -145,7 +143,7 @@
       <Setter Property="Padding" Value="12" />
       <Setter Property="Margin" Value="6" />
       <Setter Property="CornerRadius" Value="12" />
-      <Setter Property="Background" Value="#141A24" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
       <Setter Property="RenderTransform" Value="scale(1)" />
       <Setter Property="Transitions">
         <Transitions>
@@ -157,13 +155,13 @@
       <Setter Property="RenderTransform" Value="scale(1.03)" />
     </Style>
     <Style Selector="ListBox.cards ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#1C2431" />
+      <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
     </Style>
     <Style Selector="ListBox.cards ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#212B3A" />
+      <Setter Property="Background" Value="{DynamicResource ActiveBrush}" />
     </Style>
     <Style Selector="ListBox.cards ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#263142" />
+      <Setter Property="Background" Value="{DynamicResource ActiveHoverBrush}" />
     </Style>
     <Style Selector="Button.cardplay, Button.cardheart">
       <Setter Property="Opacity" Value="0" />
@@ -177,7 +175,7 @@
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="Button.cardheart">
-      <Setter Property="Background" Value="#B3101520" />
+      <Setter Property="Background" Value="{DynamicResource CardHeartBrush}" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="7" />
       <Setter Property="CornerRadius" Value="16" />
@@ -199,9 +197,29 @@
       <Setter Property="MinHeight" Value="40" />
       <Setter Property="Padding" Value="10,0" />
     </Style>
+    <Style Selector="ListBox.themes">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.themes ListBoxItem">
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="Margin" Value="0,0,8,8" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.themes ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="ListBox.themes ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.themes ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
     <Style Selector="Border.card">
-      <Setter Property="Background" Value="#1A212C" />
-      <Setter Property="BorderBrush" Value="#262F3D" />
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Padding" Value="16" />
@@ -211,8 +229,8 @@
   <Grid ColumnDefinitions="232,*" RowDefinitions="*,Auto">
 
     <!-- ═══════════════════ Sidebar ═══════════════════ -->
-    <Border Grid.Column="0" Grid.RowSpan="2" Background="#0A0D12" Padding="14,20,14,14"
-            BorderBrush="#1A212C" BorderThickness="0,0,1,0">
+    <Border Grid.Column="0" Grid.RowSpan="2" Background="{DynamicResource SidebarBrush}" Padding="14,20,14,14"
+            BorderBrush="{DynamicResource SidebarLineBrush}" BorderThickness="0,0,1,0">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="8,0,0,24">
           <Image Source="/Assets/skywave-128.png" Width="36" Height="36" />
@@ -263,20 +281,14 @@
     </Border>
 
     <!-- ═══════════════════ Content ═══════════════════ -->
-    <Grid x:Name="PageHost" Grid.Column="1" RowDefinitions="Auto,*">
-      <Grid.Background>
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#1B2940" />
-          <GradientStop Offset="0.38" Color="#0F1218" />
-        </LinearGradientBrush>
-      </Grid.Background>
+    <Grid x:Name="PageHost" Grid.Column="1" RowDefinitions="Auto,*" Background="{DynamicResource PageGradientBrush}">
 
       <!-- Header -->
       <StackPanel Grid.Row="0" Margin="32,28,32,8" Spacing="4" IsVisible="{Binding ShowPageHeader}">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="4">
             <TextBlock Text="{Binding PageTitle}" FontSize="32" FontWeight="Bold" />
-            <TextBlock Text="{Binding PageSubtitle}" FontSize="14" Foreground="{StaticResource MutedBrush}" />
+            <TextBlock Text="{Binding PageSubtitle}" FontSize="14" Foreground="{DynamicResource MutedBrush}" />
           </StackPanel>
           <Button Grid.Column="1" VerticalAlignment="Bottom" CornerRadius="16"
                   Content="{Binding Text.ClearHistory}"
@@ -288,7 +300,7 @@
           <Grid ColumnDefinitions="2*,*,*,Auto">
             <Border Grid.Column="0" Classes="capsule" Margin="0,0,10,0">
               <Grid ColumnDefinitions="Auto,*">
-                <PathIcon Width="18" Height="18" Foreground="{StaticResource MutedBrush}"
+                <PathIcon Width="18" Height="18" Foreground="{DynamicResource MutedBrush}"
                           Data="{StaticResource SearchIcon}" />
                 <TextBox x:Name="SearchNameBox" Grid.Column="1" Classes="bare" Margin="6,0,0,0"
                          Watermark="{Binding Text.SearchNameHint}"
@@ -305,7 +317,7 @@
                     Content="{Binding Text.SearchButton}" IsDefault="True"
                     Command="{Binding SearchCommand}" />
           </Grid>
-          <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="16,0,0,0" />
+          <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource MutedBrush}" Margin="16,0,0,0" />
         </StackPanel>
       </StackPanel>
 
@@ -318,7 +330,7 @@
       <TextBlock Grid.Row="1" Margin="40,0"
                  HorizontalAlignment="Center" VerticalAlignment="Center"
                  TextAlignment="Center" TextWrapping="Wrap" FontSize="15"
-                 Foreground="{StaticResource FaintBrush}"
+                 Foreground="{DynamicResource FaintBrush}"
                  Text="{Binding EmptyHintText}"
                  IsVisible="{Binding !HasItems}" />
 
@@ -338,11 +350,11 @@
           <DataTemplate x:DataType="m:Station">
             <StackPanel Width="164" Spacing="12">
               <Panel Width="164" Height="164">
-                <Border CornerRadius="10" ClipToBounds="True" Background="#1E2633">
+                <Border CornerRadius="10" ClipToBounds="True" Background="{DynamicResource TileBrush}">
                   <Panel>
                     <TextBlock Text="{Binding Initial}"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
-                               FontSize="56" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                               FontSize="56" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
                                IsVisible="{Binding !HasLogo}" />
                     <Border Background="#F2F4F8" Padding="16" IsVisible="{Binding HasLogo}">
                       <Image Source="{Binding Logo}" Stretch="Uniform" />
@@ -358,7 +370,7 @@
                   <Panel>
                     <PathIcon Width="16" Height="16" Foreground="{StaticResource FavoriteBrush}"
                               Data="{StaticResource HeartFilled}" IsVisible="{Binding IsFavorite}" />
-                    <PathIcon Width="16" Height="16" Foreground="#E6EAF0"
+                    <PathIcon Width="16" Height="16" Foreground="{DynamicResource TextBrush}"
                               Data="{StaticResource HeartOutline}" IsVisible="{Binding !IsFavorite}" />
                   </Panel>
                 </Button>
@@ -377,7 +389,7 @@
                 <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
                            TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayName}" />
                 <TextBlock Text="{Binding Subtitle}" FontSize="12" Height="32"
-                           Foreground="{StaticResource MutedBrush}"
+                           Foreground="{DynamicResource MutedBrush}"
                            TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </StackPanel>
@@ -392,13 +404,13 @@
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="m:SongEntry">
             <Grid ColumnDefinitions="Auto,*,Auto">
-              <Border Width="44" Height="44" Margin="0,0,14,0" CornerRadius="8" Background="#1E2633">
-                <PathIcon Width="18" Height="18" Foreground="{StaticResource AccentBrush}"
+              <Border Width="44" Height="44" Margin="0,0,14,0" CornerRadius="8" Background="{DynamicResource TileBrush}">
+                <PathIcon Width="18" Height="18" Foreground="{DynamicResource AccentBrush}"
                           Data="{StaticResource NoteIcon}" />
               </Border>
               <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{DynamicResource MutedBrush}"
                            TextTrimming="CharacterEllipsis" />
               </StackPanel>
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
@@ -406,7 +418,7 @@
                         Command="{Binding #SongList.((vm:MainWindowViewModel)DataContext).CopySongCommand}"
                         CommandParameter="{Binding Title}"
                         ToolTip.Tip="{Binding #SongList.((vm:MainWindowViewModel)DataContext).Text.CopySong}">
-                  <PathIcon Width="16" Height="16" Foreground="{StaticResource MutedBrush}" Data="{StaticResource CopyIcon}" />
+                  <PathIcon Width="16" Height="16" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource CopyIcon}" />
                 </Button>
                 <Button Classes="link" Content="YouTube"
                         Command="{Binding #SongList.((vm:MainWindowViewModel)DataContext).SearchYouTubeCommand}"
@@ -433,44 +445,71 @@
             <BlurEffect Radius="90" />
           </Image.Effect>
         </Image>
-        <Border IsHitTestVisible="False">
-          <Border.Background>
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-              <GradientStop Offset="0" Color="#000F1218" />
-              <GradientStop Offset="1" Color="#FF0F1218" />
-            </LinearGradientBrush>
-          </Border.Background>
-        </Border>
+        <!-- With a recognized song, its album cover tints the background instead -->
+        <Panel IsHitTestVisible="False" IsVisible="{Binding HasSongCover}">
+          <Border Background="{DynamicResource WindowBrush}" />
+          <Image Source="{Binding SongCover}" Stretch="UniformToFill" Opacity="0.32">
+            <Image.Effect>
+              <BlurEffect Radius="90" />
+            </Image.Effect>
+          </Image>
+        </Panel>
+        <Border IsHitTestVisible="False" Background="{DynamicResource FadeGradientBrush}" />
 
         <!-- Nothing playing yet -->
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10"
                     IsVisible="{Binding !HasCurrentStation}">
-          <PathIcon Width="56" Height="56" Foreground="{StaticResource FaintBrush}" Data="{StaticResource EqualizerIcon}" />
+          <PathIcon Width="56" Height="56" Foreground="{DynamicResource FaintBrush}" Data="{StaticResource EqualizerIcon}" />
           <TextBlock Text="{Binding Text.NowPlayingEmpty}" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" />
-          <TextBlock Text="{Binding Text.NowPlayingEmptyHint}" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding Text.NowPlayingEmptyHint}" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" />
           <Button Classes="accent pill" HorizontalAlignment="Center" Margin="0,8,0,0"
                   Content="{Binding Text.BrowseStations}" Command="{Binding GoToSearchCommand}" />
         </StackPanel>
 
         <!-- Station -->
         <!-- Scales down as a whole when the window is small, so it always fits without scrolling -->
-        <Viewbox IsVisible="{Binding HasCurrentStation}" Margin="32,24"
+        <!-- No clipping, so the beating cover can grow past the edge -->
+        <Viewbox IsVisible="{Binding HasCurrentStation}" Margin="32,24" ClipToBounds="False"
                  Stretch="Uniform" StretchDirection="DownOnly">
           <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="0">
+            <!-- The cover beats with the bass -->
+            <v:BeatPulse Source="{Binding}" HorizontalAlignment="Center" Margin="0,14,0,0">
             <Border Width="300" Height="300" CornerRadius="18" HorizontalAlignment="Center"
                     BoxShadow="0 24 60 0 #A0000000">
-              <Border CornerRadius="18" ClipToBounds="True" Background="#1E2633">
+              <Border CornerRadius="18" ClipToBounds="True" Background="{DynamicResource TileBrush}">
                 <Panel>
                   <TextBlock Text="{Binding CurrentStation.Initial, FallbackValue=''}"
                              HorizontalAlignment="Center" VerticalAlignment="Center"
-                             FontSize="120" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                             FontSize="120" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
                   <Border Background="#F2F4F8" Padding="30"
                           IsVisible="{Binding CurrentStation.HasLogo, FallbackValue=False}">
                     <Image Source="{Binding CurrentStation.Logo, FallbackValue={x:Null}}" Stretch="Uniform" />
                   </Border>
+
+                  <!-- Album cover of the song, with the station logo small in the corner -->
+                  <Panel IsVisible="{Binding HasSongCover}">
+                    <Image Source="{Binding SongCover}" Stretch="UniformToFill" />
+                    <Border Width="78" Height="78" Margin="14" CornerRadius="12"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                            BoxShadow="0 6 18 0 #90000000">
+                      <Border CornerRadius="12" ClipToBounds="True" Background="{DynamicResource TileBrush}"
+                              BorderBrush="#40FFFFFF" BorderThickness="1">
+                        <Panel>
+                          <TextBlock Text="{Binding CurrentStation.Initial, FallbackValue=''}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     FontSize="32" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                          <Border Background="#F2F4F8" Padding="8"
+                                  IsVisible="{Binding CurrentStation.HasLogo, FallbackValue=False}">
+                            <Image Source="{Binding CurrentStation.Logo, FallbackValue={x:Null}}" Stretch="Uniform" />
+                          </Border>
+                        </Panel>
+                      </Border>
+                    </Border>
+                  </Panel>
                 </Panel>
               </Border>
             </Border>
+            </v:BeatPulse>
 
             <TextBlock Text="{Binding CurrentStationName}" Margin="0,30,0,0"
                        FontSize="30" FontWeight="Bold" HorizontalAlignment="Center"
@@ -478,16 +517,16 @@
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4" Margin="0,8,0,0"
                         IsVisible="{Binding HasNowPlaying}">
-              <PathIcon Width="16" Height="16" Foreground="{StaticResource AccentBrush}" Data="{StaticResource NoteIcon}" />
+              <PathIcon Width="16" Height="16" Foreground="{DynamicResource AccentBrush}" Data="{StaticResource NoteIcon}" />
               <TextBlock Text="{Binding NowPlaying}" FontSize="18" FontWeight="SemiBold"
-                         Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"
+                         Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis" MaxWidth="520" Margin="4,0,0,0" />
               <Button Classes="icon" Command="{Binding CopySongCommand}" CommandParameter="{Binding NowPlaying}"
                       ToolTip.Tip="{Binding Text.CopySong}">
-                <PathIcon Width="15" Height="15" Foreground="{StaticResource MutedBrush}" Data="{StaticResource CopyIcon}" />
+                <PathIcon Width="15" Height="15" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource CopyIcon}" />
               </Button>
               <Button Classes="icon" ToolTip.Tip="{Binding Text.SearchSong}">
-                <PathIcon Width="16" Height="16" Foreground="{StaticResource MutedBrush}" Data="{StaticResource SearchIcon}" />
+                <PathIcon Width="16" Height="16" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource SearchIcon}" />
                 <Button.Flyout>
                   <MenuFlyout>
                     <MenuItem Header="{Binding Text.SearchYouTube}" Command="{Binding SearchYouTubeCommand}"
@@ -499,18 +538,7 @@
               </Button>
             </StackPanel>
 
-            <TextBlock Text="{Binding CurrentStationDetails}" Margin="0,8,0,0"
-                       Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center"
-                       TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="640" />
-
-            <v:Visualizer Width="560" Height="84" Margin="0,30,0,0" BarCount="64" Source="{Binding}">
-              <v:Visualizer.BarBrush>
-                <LinearGradientBrush StartPoint="0%,100%" EndPoint="0%,0%">
-                  <GradientStop Offset="0" Color="#2F7FE0" />
-                  <GradientStop Offset="1" Color="#9AD2FF" />
-                </LinearGradientBrush>
-              </v:Visualizer.BarBrush>
-            </v:Visualizer>
+            <v:Visualizer Width="560" Height="84" Margin="0,30,0,0" BarCount="64" Source="{Binding}" BarBrush="{DynamicResource BarsBrush}" />
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="28" Margin="0,24,0,0">
               <Button Classes="icon" Padding="10"
@@ -519,7 +547,7 @@
                 <Panel>
                   <PathIcon Width="26" Height="26" Foreground="{StaticResource FavoriteBrush}"
                             Data="{StaticResource HeartFilled}" IsVisible="{Binding IsCurrentFavorite}" />
-                  <PathIcon Width="26" Height="26" Foreground="{StaticResource MutedBrush}"
+                  <PathIcon Width="26" Height="26" Foreground="{DynamicResource MutedBrush}"
                             Data="{StaticResource HeartOutline}" IsVisible="{Binding !IsCurrentFavorite}" />
                 </Panel>
               </Button>
@@ -533,19 +561,19 @@
               </Button>
               <Button Classes="icon" Padding="10" Command="{Binding OpenMiniPlayerCommand}"
                       ToolTip.Tip="{Binding Text.MiniPlayer}">
-                <PathIcon Width="24" Height="24" Foreground="{StaticResource MutedBrush}" Data="{StaticResource MiniPlayerIcon}" />
+                <PathIcon Width="24" Height="24" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource MiniPlayerIcon}" />
               </Button>
             </StackPanel>
 
-            <TextBlock Text="{Binding PlaybackLabel}" Margin="0,14,0,0"
-                       FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding PlaybackLabel}" Margin="0,14,0,0" IsVisible="{Binding HasPlaybackLabel}"
+                       FontSize="12" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" />
           </StackPanel>
         </Viewbox>
       </Panel>
 
       <Border Grid.Row="1" Margin="0,0,0,18" Padding="16,9"
               HorizontalAlignment="Center" VerticalAlignment="Bottom"
-              CornerRadius="18" Background="#2A3446"
+              CornerRadius="18" Background="{DynamicResource OutlineBrush}"
               IsVisible="{Binding HasToast}">
         <TextBlock Text="{Binding Toast}" FontSize="13" />
       </Border>
@@ -553,18 +581,18 @@
 
     <!-- ═══════════════════ Player ═══════════════════ -->
     <Border Grid.Row="1" Grid.Column="1" Height="92" Padding="18,0"
-            Background="#0A0D12" BorderBrush="#1A212C" BorderThickness="0,1,0,0">
+            Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource SidebarLineBrush}" BorderThickness="0,1,0,0">
       <Grid ColumnDefinitions="*,Auto,*">
 
         <!-- Now playing -->
         <Grid Grid.Column="0" ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
           <Border Width="58" Height="58" Margin="0,0,14,0"
-                  CornerRadius="8" ClipToBounds="True" Background="#1E2633"
+                  CornerRadius="8" ClipToBounds="True" Background="{DynamicResource TileBrush}"
                   IsVisible="{Binding HasCurrentStation}">
             <Panel>
               <TextBlock Text="{Binding CurrentStation.Initial, FallbackValue=''}"
                          HorizontalAlignment="Center" VerticalAlignment="Center"
-                         FontSize="22" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                         FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
               <Border Background="#F2F4F8" Padding="5"
                       IsVisible="{Binding CurrentStation.HasLogo, FallbackValue=False}">
                 <Image Source="{Binding CurrentStation.Logo, FallbackValue={x:Null}}" Stretch="Uniform" />
@@ -574,18 +602,19 @@
 
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
             <TextBlock Text="{Binding CurrentStationName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-            <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasNowPlaying}">
-              <TextBlock Text="{Binding NowPlaying}" Foreground="{StaticResource AccentBrush}" FontSize="13"
-                         VerticalAlignment="Center" MaxWidth="240"
+            <!-- A grid, not a horizontal stack, so a long song is trimmed instead of running under the heart -->
+            <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding HasNowPlaying}">
+              <TextBlock Text="{Binding NowPlaying}" Foreground="{DynamicResource AccentBrush}" FontSize="13"
+                         VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding NowPlaying}" />
-              <Button Classes="icon" Padding="4"
+              <Button Grid.Column="1" Classes="icon" Padding="4"
                       Command="{Binding CopySongCommand}"
                       CommandParameter="{Binding NowPlaying}"
                       ToolTip.Tip="{Binding Text.CopySong}">
-                <PathIcon Width="13" Height="13" Foreground="{StaticResource MutedBrush}" Data="{StaticResource CopyIcon}" />
+                <PathIcon Width="13" Height="13" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource CopyIcon}" />
               </Button>
-              <Button Classes="icon" Padding="4" ToolTip.Tip="{Binding Text.SearchSong}">
-                <PathIcon Width="14" Height="14" Foreground="{StaticResource MutedBrush}" Data="{StaticResource SearchIcon}" />
+              <Button Grid.Column="2" Classes="icon" Padding="4" ToolTip.Tip="{Binding Text.SearchSong}">
+                <PathIcon Width="14" Height="14" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource SearchIcon}" />
                 <Button.Flyout>
                   <MenuFlyout>
                     <MenuItem Header="{Binding Text.SearchYouTube}"
@@ -597,9 +626,9 @@
                   </MenuFlyout>
                 </Button.Flyout>
               </Button>
-            </StackPanel>
-            <TextBlock Text="{Binding PlaybackLabel}" FontSize="12"
-                       Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+            </Grid>
+            <TextBlock Text="{Binding PlaybackLabel}" FontSize="12" IsVisible="{Binding HasPlaybackLabel}"
+                       Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" />
           </StackPanel>
 
           <Button Grid.Column="2" Classes="icon" Margin="8,0,0,0"
@@ -610,7 +639,7 @@
             <Panel>
               <PathIcon Width="20" Height="20" Foreground="{StaticResource FavoriteBrush}"
                         Data="{StaticResource HeartFilled}" IsVisible="{Binding IsCurrentFavorite}" />
-              <PathIcon Width="20" Height="20" Foreground="{StaticResource MutedBrush}"
+              <PathIcon Width="20" Height="20" Foreground="{DynamicResource MutedBrush}"
                         Data="{StaticResource HeartOutline}" IsVisible="{Binding !IsCurrentFavorite}" />
             </Panel>
           </Button>
@@ -627,23 +656,16 @@
               <PathIcon Width="15" Height="15" Data="{StaticResource StopIcon}" IsVisible="{Binding IsPlaying}" />
             </Panel>
           </Button>
-          <v:Visualizer Width="280" Height="24" BarCount="40" Source="{Binding}">
-            <v:Visualizer.BarBrush>
-              <LinearGradientBrush StartPoint="0%,100%" EndPoint="0%,0%">
-                <GradientStop Offset="0" Color="#2F7FE0" />
-                <GradientStop Offset="1" Color="#9AD2FF" />
-              </LinearGradientBrush>
-            </v:Visualizer.BarBrush>
-          </v:Visualizer>
+          <v:Visualizer Width="280" Height="24" BarCount="40" Source="{Binding}" BarBrush="{DynamicResource BarsBrush}" />
         </StackPanel>
 
         <!-- Mini player and volume -->
         <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
                     VerticalAlignment="Center" Spacing="10">
           <Button Classes="icon" Command="{Binding OpenMiniPlayerCommand}" ToolTip.Tip="{Binding Text.MiniPlayer}">
-            <PathIcon Width="18" Height="18" Foreground="{StaticResource MutedBrush}" Data="{StaticResource MiniPlayerIcon}" />
+            <PathIcon Width="18" Height="18" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource MiniPlayerIcon}" />
           </Button>
-          <PathIcon Width="18" Height="18" Foreground="{StaticResource MutedBrush}" Data="{StaticResource VolumeIcon}" />
+          <PathIcon Width="18" Height="18" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource VolumeIcon}" />
           <Slider Width="130" VerticalAlignment="Center" Minimum="0" Maximum="100" Value="{Binding Volume}" />
         </StackPanel>
       </Grid>
@@ -652,11 +674,11 @@
     <!-- ═══════════════════ Settings (overlay) ═══════════════════ -->
     <Border x:Name="SettingsOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#B3000000" IsVisible="{Binding IsSettingsOpen}">
       <Border x:Name="SettingsPanel" Width="720" Margin="0,40"
-              Background="#141A24" BorderBrush="#2A3446" BorderThickness="1" CornerRadius="14"
+              Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1" CornerRadius="14"
               HorizontalAlignment="Center" VerticalAlignment="Stretch">
         <DockPanel>
           <!-- Header -->
-          <Border DockPanel.Dock="Top" Padding="20,14" BorderBrush="#222A36" BorderThickness="0,0,0,1">
+          <Border DockPanel.Dock="Top" Padding="20,14" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal" Spacing="10">
               <Image Source="/Assets/skywave-128.png" Width="26" Height="26" />
               <TextBlock Text="{Binding Text.Settings}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -664,7 +686,7 @@
           </Border>
 
           <!-- Buttons -->
-          <Border DockPanel.Dock="Bottom" Padding="20,12" BorderBrush="#222A36" BorderThickness="0,1,0,0">
+          <Border DockPanel.Dock="Bottom" Padding="20,12" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
               <Button Content="{Binding Text.Cancel}" Command="{Binding CancelSettingsCommand}" Padding="18,8" />
               <Button Classes="accent" Content="{Binding Text.Save}" Command="{Binding SaveSettingsCommand}" Padding="18,8" />
@@ -682,6 +704,38 @@
                   <ComboBox MinWidth="220"
                             ItemsSource="{Binding LanguageNames}"
                             SelectedIndex="{Binding EditLanguageIndex}" />
+
+                  <TextBlock Classes="section" Text="{Binding Text.SectionTheme}" />
+                  <TextBlock Classes="muted" Margin="0,0,0,8" Text="{Binding Text.ThemeHelp}" />
+                  <ListBox Classes="themes" ItemsSource="{Binding Themes}" SelectedItem="{Binding EditTheme}">
+                    <ListBox.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="t:SkywaveTheme">
+                        <StackPanel Spacing="6" Width="118">
+                          <!-- Preview: sidebar, page with its glow, a card and the accent -->
+                          <Border Height="64" CornerRadius="8" ClipToBounds="True"
+                                  Background="{Binding HeroSwatch}" BorderBrush="{Binding SurfaceSwatch}" BorderThickness="1">
+                            <Grid ColumnDefinitions="28,*">
+                              <Border Grid.Column="0" Background="{Binding SidebarSwatch}" />
+                              <StackPanel Grid.Column="1" Margin="8,10,8,0" Spacing="5">
+                                <Border Height="4" Width="46" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding TextSwatch}" />
+                                <Border Height="4" Width="30" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding TextSwatch}" Opacity="0.5" />
+                                <Border Height="16" Width="26" HorizontalAlignment="Left" CornerRadius="4" Margin="0,4,0,0" Background="{Binding SurfaceSwatch}" />
+                              </StackPanel>
+                              <Ellipse Grid.Column="1" Width="14" Height="14" Margin="0,0,8,8"
+                                       HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                       Fill="{Binding AccentSwatch}" />
+                            </Grid>
+                          </Border>
+                          <TextBlock HorizontalAlignment="Center" FontSize="12" Text="{Binding Name}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
 
                   <TextBlock Classes="section" Text="{Binding Text.SectionTray}" />
                   <TextBlock Classes="muted" Margin="0,0,0,8" Text="{Binding Text.TrayHelp}" />
@@ -744,7 +798,7 @@
                 <StackPanel Margin="8,28,8,16" Spacing="10" HorizontalAlignment="Center">
                   <Image Source="/Assets/skywave-128.png" Width="96" Height="96" HorizontalAlignment="Center" />
                   <TextBlock Text="Skywave" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" />
-                  <TextBlock Text="{Binding VersionText}" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" />
+                  <TextBlock Text="{Binding VersionText}" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" />
                   <TextBlock Text="{Binding Text.AboutDescription}" MaxWidth="440"
                              TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
                   <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,8,0,0">
@@ -753,6 +807,24 @@
                   </StackPanel>
                   <TextBlock Classes="muted" Text="{Binding Text.AboutCredits}" Margin="0,12,0,0"
                              TextAlignment="Center" HorizontalAlignment="Center" />
+
+                  <!-- Updates -->
+                  <Border Classes="card" Margin="0,16,0,0" MinWidth="440" MaxWidth="440">
+                    <StackPanel Spacing="10">
+                      <TextBlock Text="{Binding Text.SectionUpdates}" FontWeight="SemiBold" />
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="{Binding Text.CheckUpdates}" Command="{Binding CheckUpdatesCommand}" Padding="18,8" />
+                        <Button Classes="accent" Content="{Binding UpdateButtonText}" Command="{Binding OpenUpdateCommand}"
+                                IsVisible="{Binding HasUpdate}" Padding="18,8" />
+                        <Button Content="{Binding Text.Cancel}" Command="{Binding CancelUpdateCommand}"
+                                IsVisible="{Binding IsDownloadingUpdate}" Padding="18,8" />
+                      </StackPanel>
+                      <ProgressBar Minimum="0" Maximum="100" Value="{Binding UpdateProgress}" Height="6"
+                                   IsVisible="{Binding IsDownloadingUpdate}" />
+                      <TextBlock Classes="muted" Text="{Binding UpdateStatus}" TextWrapping="Wrap"
+                                 IsVisible="{Binding HasUpdateStatus}" />
+                    </StackPanel>
+                  </Border>
                 </StackPanel>
               </ScrollViewer>
             </TabItem>

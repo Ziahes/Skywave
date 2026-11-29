@@ -35,25 +35,20 @@
   </Window.Styles>
 
   <Border CornerRadius="16" ClipToBounds="True"
-          BorderBrush="#2A3446" BorderThickness="1"
+          BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
+          Background="{DynamicResource MiniBackgroundBrush}"
           PointerPressed="OnPointerPressed">
-    <Border.Background>
-      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-        <GradientStop Offset="0" Color="#1A2536" />
-        <GradientStop Offset="1" Color="#10141C" />
-      </LinearGradientBrush>
-    </Border.Background>
 
     <Grid RowDefinitions="Auto,Auto,Auto" Margin="14,12,14,8">
 
       <!-- Logo, station, song and controls -->
       <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
         <Border Width="60" Height="60" Margin="0,0,12,0"
-                CornerRadius="10" ClipToBounds="True" Background="#1E2633">
+                CornerRadius="10" ClipToBounds="True" Background="{DynamicResource TileBrush}">
           <Panel>
             <TextBlock Text="{Binding CurrentStation.Initial, FallbackValue='♪'}"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                       FontSize="22" FontWeight="Bold" Foreground="#4FA3FF" />
+                       FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
             <Border Background="#F2F4F8" Padding="5"
                     IsVisible="{Binding CurrentStation.HasLogo, FallbackValue=False}">
               <Image Source="{Binding CurrentStation.Logo, FallbackValue={x:Null}}" Stretch="Uniform" />
@@ -64,12 +59,12 @@
         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
           <TextBlock Text="{Binding CurrentStationName}"
                      FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-          <TextBlock Text="{Binding NowPlaying}" Foreground="#4FA3FF" FontSize="12"
+          <TextBlock Text="{Binding NowPlaying}" Foreground="{DynamicResource AccentBrush}" FontSize="12"
                      TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding NowPlaying}"
                      IsVisible="{Binding HasNowPlaying}" />
-          <TextBlock Text="{Binding PlaybackLabel}" Foreground="#8A94A6" FontSize="12"
+          <TextBlock Text="{Binding PlaybackLabel}" Foreground="{DynamicResource MutedBrush}" FontSize="12"
                      TextTrimming="CharacterEllipsis"
-                     IsVisible="{Binding !HasNowPlaying}" />
+                     IsVisible="{Binding ShowMiniPlaybackLabel}" />
         </StackPanel>
 
         <Button Grid.Column="2" Classes="icon"
@@ -79,7 +74,7 @@
           <Panel>
             <PathIcon Width="18" Height="18" Foreground="#FF6B8A"
                       Data="{StaticResource HeartFilled}" IsVisible="{Binding IsCurrentFavorite}" />
-            <PathIcon Width="18" Height="18" Foreground="#8A94A6"
+            <PathIcon Width="18" Height="18" Foreground="{DynamicResource MutedBrush}"
                       Data="{StaticResource HeartOutline}" IsVisible="{Binding !IsCurrentFavorite}" />
           </Panel>
         </Button>
@@ -98,23 +93,16 @@
         <Button Grid.Column="4" Classes="icon"
                 Command="{Binding OpenMainWindowCommand}"
                 ToolTip.Tip="{Binding Text.OpenFullPlayer}">
-          <PathIcon Width="16" Height="16" Foreground="#8A94A6" Data="{StaticResource ExpandIcon}" />
+          <PathIcon Width="16" Height="16" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource ExpandIcon}" />
         </Button>
       </Grid>
 
       <!-- Visualizer -->
-      <v:Visualizer Grid.Row="1" Height="22" Margin="0,10,0,0" BarCount="56" Source="{Binding}">
-        <v:Visualizer.BarBrush>
-          <LinearGradientBrush StartPoint="0%,100%" EndPoint="0%,0%">
-            <GradientStop Offset="0" Color="#2F7FE0" />
-            <GradientStop Offset="1" Color="#9AD2FF" />
-          </LinearGradientBrush>
-        </v:Visualizer.BarBrush>
-      </v:Visualizer>
+      <v:Visualizer Grid.Row="1" Height="22" Margin="0,10,0,0" BarCount="56" Source="{Binding}" BarBrush="{DynamicResource BarsBrush}" />
 
       <!-- Volume -->
       <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="0,2,0,0">
-        <PathIcon Width="14" Height="14" Foreground="#8A94A6" VerticalAlignment="Center"
+        <PathIcon Width="14" Height="14" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"
                   Data="{StaticResource VolumeIcon}" />
         <Slider Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center"
                 Minimum="0" Maximum="100"
