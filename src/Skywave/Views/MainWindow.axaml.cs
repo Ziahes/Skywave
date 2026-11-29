@@ -23,6 +23,7 @@ public partial class MainWindow : Window
 
         // Tunnel so shortcuts work even when a list or button has focus.
         AddHandler(KeyDownEvent, OnShortcutKeyDown, RoutingStrategies.Tunnel);
+        DiscoverHost.AddHandler(PointerWheelChangedEvent, OnDiscoverWheel, RoutingStrategies.Tunnel);
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -175,18 +176,22 @@ public partial class MainWindow : Window
                 break;
 
             case Key.D2 or Key.NumPad2:
-                viewModel.SelectTab(MainWindowViewModel.SearchTab);
+                viewModel.SelectTab(MainWindowViewModel.DiscoverTab);
                 break;
 
             case Key.D3 or Key.NumPad3:
-                viewModel.SelectTab(MainWindowViewModel.FavoritesTab);
+                viewModel.SelectTab(MainWindowViewModel.SearchTab);
                 break;
 
             case Key.D4 or Key.NumPad4:
-                viewModel.SelectTab(MainWindowViewModel.RecentTab);
+                viewModel.SelectTab(MainWindowViewModel.FavoritesTab);
                 break;
 
             case Key.D5 or Key.NumPad5:
+                viewModel.SelectTab(MainWindowViewModel.RecentTab);
+                break;
+
+            case Key.D6 or Key.NumPad6:
                 viewModel.SelectTab(MainWindowViewModel.SongsTab);
                 break;
 
@@ -195,6 +200,49 @@ public partial class MainWindow : Window
         }
 
         e.Handled = true;
+    }
+
+    // ── Discover ───────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// The wheel scrolls the page up and down even over a row of cards; Shift+wheel or the arrows move a row sideways.
+    /// </summary>
+    private void OnDiscoverWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (e.Delta.Y == 0 || e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            return;
+
+        var max = Math.Max(0, DiscoverHost.Extent.Height - DiscoverHost.Viewport.Height);
+        var y = Math.Clamp(DiscoverHost.Offset.Y - e.Delta.Y * 80, 0, max);
+        DiscoverHost.Offset = new Vector(DiscoverHost.Offset.X, y);
+        e.Handled = true;
+    }
+
+    private void OnDiscoverScrollLeft(object? sender, RoutedEventArgs e) => ScrollDiscoverRow(sender, -1);
+
+    private void OnDiscoverScrollRight(object? sender, RoutedEventArgs e) => ScrollDiscoverRow(sender, 1);
+
+    /// <summary>Moves the row of the clicked arrow by most of its visible width.</summary>
+    private static void ScrollDiscoverRow(object? sender, int direction)
+    {
+        if (sender is not Control button
+            || button.FindAncestorOfType<Grid>() is not { Parent: Control section }
+            || section.GetVisualDescendants().OfType<ListBox>().FirstOrDefault() is not { } row
+            || row.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault() is not { } viewer)
+            return;
+
+        var max = Math.Max(0, viewer.Extent.Width - viewer.Viewport.Width);
+        var x = Math.Clamp(viewer.Offset.X + direction * viewer.Viewport.Width * 0.8, 0, max);
+        viewer.Offset = new Vector(x, viewer.Offset.Y);
+    }
+
+    private void OnDiscoverDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is Visual source && source.FindAncestorOfType<Button>(includeSelf: true) is not null)
+            return;
+
+        if (sender is ListBox { SelectedItem: Skywave.Models.Station station } && DataContext is MainWindowViewModel viewModel)
+            viewModel.PlayCommand.Execute(station);
     }
 
     private void OnStationDoubleTapped(object? sender, TappedEventArgs e)

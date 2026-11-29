@@ -17,10 +17,11 @@ namespace Skywave.ViewModels;
 public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpectrumSource
 {
     public const int NowPlayingTab = 0;
-    public const int SearchTab = 1;
-    public const int FavoritesTab = 2;
-    public const int RecentTab = 3;
-    public const int SongsTab = 4;
+    public const int DiscoverTab = 1;
+    public const int SearchTab = 2;
+    public const int FavoritesTab = 3;
+    public const int RecentTab = 4;
+    public const int SongsTab = 5;
     private const int MaxSongs = 100;
     private const int MaxRecentStations = 30;
     private static readonly TimeSpan[] ReconnectDelays =
@@ -125,6 +126,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         if (CurrentStation is not null)
             savedStations.Add(CurrentStation);
         LogoLoader.LoadFor(savedStations);
+        LoadPlatformIcons();
 
         Stations.CollectionChanged += (_, _) => OnListChanged();
         Favorites.CollectionChanged += (_, _) => OnListChanged();
@@ -189,6 +191,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     public string PageTitle => SelectedTab switch
     {
         NowPlayingTab => Text.TabNowPlaying,
+        DiscoverTab => Text.TabDiscover,
         FavoritesTab => Text.TabFavorites,
         RecentTab => Text.TabRecent,
         SongsTab => Text.TabSongs,
@@ -197,6 +200,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
 
     public string PageSubtitle => SelectedTab switch
     {
+        DiscoverTab => Text.DiscoverSubtitle,
         FavoritesTab => Text.FavoritesSubtitle,
         RecentTab => Text.RecentSubtitle,
         SongsTab => Text.SongsSubtitle,
@@ -214,11 +218,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
 
     public bool IsNowPlayingTab => SelectedTab == NowPlayingTab;
 
+    public bool IsDiscoverTab => SelectedTab == DiscoverTab;
+
     public bool ShowPageHeader => SelectedTab != NowPlayingTab;
 
     public bool HasToast => !string.IsNullOrEmpty(Toast);
 
-    public bool HasItems => IsNowPlayingTab || (IsSongsTab ? Songs.Count > 0 : VisibleStations.Count > 0);
+    public bool HasItems => IsNowPlayingTab || IsDiscoverTab || (IsSongsTab ? Songs.Count > 0 : VisibleStations.Count > 0);
 
     public bool ShowClearHistory => (SelectedTab == RecentTab && Recent.Count > 0) || (SelectedTab == SongsTab && Songs.Count > 0);
 
@@ -274,6 +280,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         OnPropertyChanged(nameof(IsSearchTab));
         OnPropertyChanged(nameof(IsSongsTab));
         OnPropertyChanged(nameof(IsNowPlayingTab));
+        OnPropertyChanged(nameof(IsDiscoverTab));
+        if (value == DiscoverTab && DiscoverSections.Count == 0 && !IsDiscoverLoading)
+            LoadDiscoverCommand.Execute(null);
         OnPropertyChanged(nameof(ShowPageHeader));
         OnPropertyChanged(nameof(IsStationsTab));
         OnPropertyChanged(nameof(EmptyHintText));
@@ -512,6 +521,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     [RelayCommand]
     private void OpenMiniPlayer() => MiniPlayerRequested?.Invoke(this, EventArgs.Empty);
 
+    /// <summary>Asks the app to show the full-screen ambient mode.</summary>
+    public event EventHandler? AmbientRequested;
+
+    [RelayCommand]
+    private void OpenAmbient() => AmbientRequested?.Invoke(this, EventArgs.Empty);
+
     [RelayCommand]
     private void OpenMainWindow() => MainWindowRequested?.Invoke(this, EventArgs.Empty);
 
@@ -522,6 +537,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         OnPropertyChanged(nameof(PageSubtitle));
         OnPropertyChanged(nameof(VersionText));
         OnPropertyChanged(nameof(UpdateButtonText));
+        foreach (var section in DiscoverSections)
+            section.Title = DiscoverTitle(section);
+        OnPropertyChanged(nameof(DiscoverStatus));
         ThemeManager.SetLanguage(value.Code);
         ApplyCulture();
         RebuildFilterOptions();
@@ -580,7 +598,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     {
         OnPropertyChanged(nameof(HasNowPlaying));
         if (string.IsNullOrEmpty(value))
+        {
+            _songAppleId = null;
             ShowSongCover(null);
+        }
         OnPropertyChanged(nameof(ShowMiniPlaybackLabel));
 
         if (string.IsNullOrEmpty(value) || CurrentStation is not { } station)
@@ -589,7 +610,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         if (Songs.Count > 0 && Songs[0].Title == value && Songs[0].StationName == station.DisplayName)
             return;
 
-        var song = new SongEntry { Title = value, StationName = station.DisplayName, PlayedAt = DateTime.UtcNow };
+        var song = new SongEntry
+        {
+            Title = value,
+            StationName = station.DisplayName,
+            PlayedAt = DateTime.UtcNow,
+            AppleId = _songAppleId,
+        };
         Songs.Insert(0, song);
         while (Songs.Count > MaxSongs)
             Songs.RemoveAt(Songs.Count - 1);
@@ -677,18 +704,70 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         ShowToast(Text.SongCopied);
     }
 
-    [RelayCommand]
-    private void SearchYouTube(string? title)
+    // ── Opening songs on music platforms ──────────────────────────────────
+
+    /// <summary>Apple Music id of the song playing now, when Shazam gave one.</summary>
+    private string? _songAppleId;
+
+    // Each platform's own website icon, loaded once and cached on disk.
+    [ObservableProperty] private Bitmap? _spotifyIcon;
+    [ObservableProperty] private Bitmap? _youTubeIcon;
+    [ObservableProperty] private Bitmap? _youTubeMusicIcon;
+    [ObservableProperty] private Bitmap? _appleMusicIcon;
+
+    private async void LoadPlatformIcons()
     {
-        if (!string.IsNullOrWhiteSpace(title))
-            OpenUrl("https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(title));
+        SpotifyIcon = await LogoLoader.LoadSiteIconAsync("https://open.spotify.com");
+        YouTubeIcon = await LogoLoader.LoadSiteIconAsync("https://www.youtube.com");
+        YouTubeMusicIcon = await LogoLoader.LoadSiteIconAsync("https://music.youtube.com");
+        AppleMusicIcon = await LogoLoader.LoadSiteIconAsync("https://music.apple.com");
     }
 
+    /// <summary>Opens the song playing now on "spotify", "youtube", "youtubeMusic" or "appleMusic".</summary>
     [RelayCommand]
-    private void SearchSpotify(string? title)
+    private Task OpenNowPlayingOn(string? platform) => OpenSongAsync(platform, NowPlaying, _songAppleId);
+
+    [RelayCommand]
+    private Task SearchYouTube(SongEntry? song) => OpenSongAsync("youtube", song?.Title, song?.AppleId);
+
+    [RelayCommand]
+    private Task SearchSpotify(SongEntry? song) => OpenSongAsync("spotify", song?.Title, song?.AppleId);
+
+    /// <summary>
+    /// Opens the exact song when song.link knows it, or a search for it otherwise.
+    /// </summary>
+    private async Task OpenSongAsync(string? platform, string? title, string? appleId)
     {
-        if (!string.IsNullOrWhiteSpace(title))
-            OpenUrl("https://open.spotify.com/search/" + Uri.EscapeDataString(title));
+        if (string.IsNullOrWhiteSpace(title) || platform is null)
+            return;
+
+        SongLinks? links = null;
+        if (appleId is not null)
+        {
+            try
+            {
+                links = await SongLinkClient.GetAsync(appleId).WaitAsync(TimeSpan.FromSeconds(5));
+            }
+            catch
+            {
+                // Too slow or unavailable: fall back to a search.
+            }
+        }
+
+        var query = Uri.EscapeDataString(title);
+        var url = platform switch
+        {
+            "spotify" => links?.Spotify ?? "https://open.spotify.com/search/" + query,
+            "youtube" => links?.YouTube ?? "https://www.youtube.com/results?search_query=" + query,
+            "youtubeMusic" => links?.YouTubeMusic ?? "https://music.youtube.com/search?q=" + query,
+            "appleMusic" => links?.AppleMusic
+                            ?? (appleId is not null ? "https://music.apple.com/song/" + appleId
+                                : "https://music.apple.com/search?term=" + query),
+            _ => null,
+        };
+
+        if (url is not null)
+            OpenUrl(url);
     }
 
     partial void OnPlaybackStateChanged(PlaybackState value)
@@ -926,7 +1005,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
 
     private void SetFavoriteFlag(string uuid, bool isFavorite)
     {
-        foreach (var station in Stations.Concat(Favorites).Concat(Recent))
+        foreach (var station in Stations.Concat(Favorites).Concat(Recent).Concat(DiscoverSections.SelectMany(s => s.Stations)))
         {
             if (station.StationUuid == uuid)
                 station.IsFavorite = isFavorite;
@@ -1065,6 +1144,193 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         SaveLibrary();
     }
 
+    // ── Discover ───────────────────────────────────────────────────────────
+
+    private const int DiscoverRowSize = 20;
+    private const int DiscoverGenreRows = 2;
+
+    public ObservableCollection<DiscoverSection> DiscoverSections { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DiscoverStatus))]
+    [NotifyPropertyChangedFor(nameof(HasDiscoverStatus))]
+    private bool _isDiscoverLoading;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DiscoverStatus))]
+    [NotifyPropertyChangedFor(nameof(HasDiscoverStatus))]
+    private bool _hasDiscoverError;
+
+    public string DiscoverStatus => IsDiscoverLoading && DiscoverSections.Count == 0 ? Text.DiscoverLoading
+        : HasDiscoverError ? Text.DiscoverError
+        : "";
+
+    public bool HasDiscoverStatus => !string.IsNullOrEmpty(DiscoverStatus);
+
+    private string DiscoverTitle(DiscoverSection section) => section.Kind switch
+    {
+        DiscoverKind.Genre => string.Format(CultureInfo.CurrentCulture, Text.DiscoverBecauseFormat, Capitalize(section.Value)),
+        DiscoverKind.Country => string.Format(CultureInfo.CurrentCulture, Text.DiscoverPopularFormat, CountryLabel(section.Value)),
+        DiscoverKind.Trending => Text.DiscoverTrending,
+        _ => Text.DiscoverSurprise,
+    };
+
+    private static string Capitalize(string? text) =>
+        string.IsNullOrEmpty(text) ? "" : char.ToUpper(text[0], CultureInfo.CurrentCulture) + text[1..];
+
+    private string CountryLabel(string? code)
+    {
+        if (string.IsNullOrEmpty(code))
+            return "";
+
+        var known = _countryData.FirstOrDefault(c => string.Equals(c.Code, code, StringComparison.OrdinalIgnoreCase));
+        if (known is not null)
+            return CountryName(known);
+
+        try
+        {
+            return new RegionInfo(code).DisplayName;
+        }
+        catch (ArgumentException)
+        {
+            return code;
+        }
+    }
+
+    /// <summary>Builds the Discover rows from what the user listens to.</summary>
+    [RelayCommand]
+    private async Task LoadDiscoverAsync()
+    {
+        if (IsDiscoverLoading)
+            return;
+
+        IsDiscoverLoading = true;
+        HasDiscoverError = false;
+
+        try
+        {
+            var mine = Favorites.Concat(Recent).ToList();
+            var known = mine.Select(s => s.StationUuid).ToHashSet();
+
+            // Genres: favorites count double, so they weigh more than a station tried once.
+            var genres = Favorites.SelectMany(s => Tags(s).Concat(Tags(s)))
+                .Concat(Recent.SelectMany(Tags))
+                .GroupBy(t => t)
+                .OrderByDescending(g => g.Count())
+                .Select(g => g.Key)
+                .Take(DiscoverGenreRows)
+                .ToList();
+
+            var country = mine
+                .Where(s => s.CountryCode.Length == 2)
+                .GroupBy(s => s.CountryCode.ToUpperInvariant())
+                .OrderByDescending(g => g.Count())
+                .Select(g => g.Key)
+                .FirstOrDefault() ?? SystemCountry();
+
+            var sections = genres.Select(g => new DiscoverSection(DiscoverKind.Genre, g)).ToList();
+            if (country is not null)
+                sections.Add(new DiscoverSection(DiscoverKind.Country, country));
+            sections.Add(new DiscoverSection(DiscoverKind.Trending));
+            sections.Add(new DiscoverSection(DiscoverKind.Surprise));
+
+            var results = await Task.WhenAll(sections.Select(FetchDiscoverAsync));
+
+            // A station appears only once on the page; the personal rows skip stations the user already has.
+            var seen = new HashSet<string>();
+            DiscoverSections.Clear();
+            for (var i = 0; i < sections.Count; i++)
+            {
+                var section = sections[i];
+                var skipKnown = section.Kind is DiscoverKind.Genre or DiscoverKind.Country;
+                var stations = results[i]
+                    .Where(s => !(skipKnown && known.Contains(s.StationUuid)) && seen.Add(s.StationUuid))
+                    .Take(DiscoverRowSize)
+                    .ToList();
+                if (stations.Count == 0)
+                    continue;
+
+                FillDiscoverSection(section, stations);
+                DiscoverSections.Add(section);
+            }
+
+            HasDiscoverError = DiscoverSections.Count == 0;
+        }
+        catch
+        {
+            HasDiscoverError = DiscoverSections.Count == 0;
+        }
+        finally
+        {
+            IsDiscoverLoading = false;
+            OnPropertyChanged(nameof(DiscoverStatus));
+        }
+    }
+
+    /// <summary>New random stations for the "Surprise me" row.</summary>
+    [RelayCommand]
+    private async Task ShuffleSectionAsync(DiscoverSection? section)
+    {
+        if (section is null)
+            return;
+
+        var stations = await FetchDiscoverAsync(section);
+        if (stations.Count > 0)
+            FillDiscoverSection(section, stations.Take(DiscoverRowSize).ToList());
+    }
+
+    private void FillDiscoverSection(DiscoverSection section, List<Station> stations)
+    {
+        var favoriteIds = Favorites.Select(f => f.StationUuid).ToHashSet();
+        section.Title = DiscoverTitle(section);
+        section.Stations.Clear();
+        foreach (var station in stations)
+        {
+            station.IsFavorite = favoriteIds.Contains(station.StationUuid);
+            section.Stations.Add(station);
+        }
+
+        LogoLoader.LoadFor(stations);
+    }
+
+    private async Task<IReadOnlyList<Station>> FetchDiscoverAsync(DiscoverSection section)
+    {
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            return section.Kind switch
+            {
+                DiscoverKind.Genre => await _client.QueryAsync("clickcount", null, null, section.Value, 60, timeout.Token),
+                DiscoverKind.Country => await _client.QueryAsync("clickcount", null, section.Value, null, 60, timeout.Token),
+                DiscoverKind.Trending => await _client.QueryAsync("clicktrend", null, null, null, 40, timeout.Token),
+                _ => await _client.QueryAsync("random", null, null, null, 30, timeout.Token),
+            };
+        }
+        catch
+        {
+            return [];
+        }
+    }
+
+    private static IEnumerable<string> Tags(Station station) =>
+        station.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(t => t.ToLowerInvariant())
+            .Where(t => t.Length is > 1 and <= 24)
+            .Distinct();
+
+    private static string? SystemCountry()
+    {
+        try
+        {
+            var code = RegionInfo.CurrentRegion.TwoLetterISORegionName;
+            return code.Length == 2 ? code : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     [RelayCommand]
     private void ClearHistory()
     {
@@ -1133,8 +1399,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
                 if (token.IsCancellationRequested)
                     return;
 
+                _songAppleId = song?.AppleId;
                 NowPlaying = song?.Display;
                 ShowSongCover(song?.CoverUrl);
+                if (song?.AppleId is { } appleId)
+                    _ = SongLinkClient.GetAsync(appleId); // ready before the user clicks
 
                 delay = song is null
                     ? (seconds < RecognitionSeconds ? TimeSpan.FromSeconds(4) : AfterNoMatchDelay)

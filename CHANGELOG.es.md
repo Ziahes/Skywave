@@ -9,6 +9,30 @@ Todos los cambios importantes de Skywave se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [versionado semántico](https://semver.org/lang/es/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-11-29
+
+Emisoras nuevas por descubrir, y una forma de disfrutarlas en pantalla grande.
+
+### Añadido
+
+- **Descubrir**: una sección nueva con filas de emisoras elegidas para ti. "Porque te gusta…" sigue
+  los géneros que más escuchas (las favoritas cuentan el doble), "Popular en…" muestra las más
+  escuchadas de tu país, "Tendencias" lo que está escuchando la gente y "Sorpréndeme" emisoras al
+  azar con un botón para sacar otras. Las filas se mueven de lado con flechas o Mayús + rueda, y
+  Actualizar las vuelve a crear.
+- **Modo ambiente**: Reproduciendo a pantalla completa en el monitor donde está Skywave, con la
+  carátula en grande, un fondo que se mueve despacio, un visualizador abajo y controles que aparecen
+  al mover el ratón. Esc para salir.
+- **Abrir la canción** en Spotify, YouTube, YouTube Music o Apple Music: botones redondos en
+  Reproduciendo abren la canción exacta, encontrada con song.link, o una búsqueda si no se encuentra.
+  El menú de la barra del reproductor y el historial de canciones también abren la canción exacta.
+
+### Cambiado
+
+- En los desplegables de **país y género** se puede escribir para buscar, sin importar tildes ni
+  mayúsculas.
+- Los atajos de sección ahora son Ctrl+1…6, con Descubrir en Ctrl+2.
+
 ## [0.6.0] - 2026-11-29
 
 Skywave ya sabe qué suena, y se nota.
@@ -156,6 +180,7 @@ Primera versión de Skywave.
 - Fijado `Tmds.DBus.Protocol` en 0.21.3 para evitar la vulnerabilidad
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
 
+[0.7.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.4.0

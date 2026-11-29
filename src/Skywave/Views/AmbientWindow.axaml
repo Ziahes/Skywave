@@ -1,0 +1,132 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Skywave.ViewModels"
+        xmlns:v="using:Skywave.Views"
+        x:Class="Skywave.Views.AmbientWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Skywave"
+        Icon="/Assets/skywave.ico"
+        SystemDecorations="None"
+        WindowStartupLocation="Manual"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBrush}">
+
+  <Window.Resources>
+    <StreamGeometry x:Key="PlayIcon">M8,5 L19,12 L8,19 Z</StreamGeometry>
+    <StreamGeometry x:Key="StopIcon">M7,7 L17,7 L17,17 L7,17 Z</StreamGeometry>
+    <StreamGeometry x:Key="VolumeIcon">M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z</StreamGeometry>
+    <StreamGeometry x:Key="ExitFullIcon">M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z</StreamGeometry>
+    <StreamGeometry x:Key="NoteIcon">M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z</StreamGeometry>
+  </Window.Resources>
+
+  <Window.Styles>
+    <Style Selector="Button.icon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="10" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </Window.Styles>
+
+  <Panel x:Name="Root" ClipToBounds="True">
+    <!-- Moving background: the artwork, huge and blurred, drifting slowly -->
+    <Panel x:Name="Backdrop" IsHitTestVisible="False" Margin="-120">
+      <Image Source="{Binding CurrentStation.Logo, FallbackValue={x:Null}}" Stretch="UniformToFill" Opacity="0.4"
+             IsVisible="{Binding CurrentStation.HasLogo, FallbackValue=False}">
+        <Image.Effect>
+          <BlurEffect Radius="120" />
+        </Image.Effect>
+      </Image>
+      <Panel IsVisible="{Binding HasSongCover}">
+        <Border Background="{DynamicResource WindowBrush}" />
+        <Image Source="{Binding SongCover}" Stretch="UniformToFill" Opacity="0.45">
+          <Image.Effect>
+            <BlurEffect Radius="120" />
+          </Image.Effect>
+        </Image>
+      </Panel>
+    </Panel>
+    <Border IsHitTestVisible="False">
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Offset="0" Color="#33000000" />
+          <GradientStop Offset="0.65" Color="#66000000" />
+          <GradientStop Offset="1" Color="#CC000000" />
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+
+    <!-- Visualizer along the bottom -->
+    <v:Visualizer VerticalAlignment="Bottom" Height="150" Margin="40,0,40,0" Opacity="0.55"
+                  BarCount="96" Source="{Binding}" BarBrush="{DynamicResource BarsBrush}"
+                  IsHitTestVisible="False" />
+
+    <!-- Artwork and song, laid out on a fixed canvas that scales to any screen -->
+    <Viewbox Stretch="Uniform" Margin="60,60,60,170">
+      <Grid Width="1500" Height="720" ColumnDefinitions="Auto,*">
+        <v:BeatPulse Source="{Binding}" VerticalAlignment="Center" Margin="20">
+          <Border Width="620" Height="620" CornerRadius="28" BoxShadow="0 40 90 0 #B0000000">
+            <Border CornerRadius="28" ClipToBounds="True" Background="{DynamicResource TileBrush}">
+              <Panel>
+                <TextBlock Text="{Binding CurrentStation.Initial, FallbackValue=''}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontSize="240" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                <Border Background="#F2F4F8" Padding="60"
+                        IsVisible="{Binding CurrentStation.HasLogo, FallbackValue=False}">
+                  <Image Source="{Binding CurrentStation.Logo, FallbackValue={x:Null}}" Stretch="Uniform" />
+                </Border>
+                <Image Source="{Binding SongCover}" Stretch="UniformToFill" IsVisible="{Binding HasSongCover}" />
+              </Panel>
+            </Border>
+          </Border>
+        </v:BeatPulse>
+
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="70,0,0,0" Spacing="18">
+          <TextBlock Text="{Binding NowPlaying}" IsVisible="{Binding HasNowPlaying}"
+                     FontSize="64" FontWeight="Bold" TextWrapping="Wrap" MaxLines="3"
+                     TextTrimming="CharacterEllipsis" LineHeight="76" />
+          <!-- With a song the station is the subtitle; without one it takes the title's place -->
+          <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasNowPlaying}">
+            <PathIcon Width="26" Height="26" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
+                      Data="{StaticResource NoteIcon}" />
+            <TextBlock Text="{Binding CurrentStationName}" FontSize="34" FontWeight="SemiBold"
+                       Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" MaxWidth="700" />
+          </StackPanel>
+          <TextBlock Text="{Binding CurrentStationName}" IsVisible="{Binding !HasNowPlaying}"
+                     FontSize="64" FontWeight="Bold" TextWrapping="Wrap" MaxLines="3"
+                     TextTrimming="CharacterEllipsis" LineHeight="76" />
+          <TextBlock Text="{Binding PlaybackLabel}" IsVisible="{Binding HasPlaybackLabel}"
+                     FontSize="26" Foreground="{DynamicResource MutedBrush}" />
+        </StackPanel>
+      </Grid>
+    </Viewbox>
+
+    <!-- Controls: appear when the mouse moves, hide by themselves -->
+    <Border x:Name="ControlsBar" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,40"
+            Padding="18,10" CornerRadius="34" Background="#B0101520" Opacity="0">
+      <Border.Transitions>
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.25" />
+        </Transitions>
+      </Border.Transitions>
+      <StackPanel Orientation="Horizontal" Spacing="18">
+        <Button Classes="accent" Width="56" Height="56" CornerRadius="28" Padding="0"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                Command="{Binding TogglePlaybackCommand}">
+          <Panel>
+            <PathIcon Width="20" Height="20" Data="{StaticResource PlayIcon}" IsVisible="{Binding !IsPlaying}" />
+            <PathIcon Width="17" Height="17" Data="{StaticResource StopIcon}" IsVisible="{Binding IsPlaying}" />
+          </Panel>
+        </Button>
+        <PathIcon Width="18" Height="18" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"
+                  Data="{StaticResource VolumeIcon}" />
+        <Slider Width="200" VerticalAlignment="Center" Minimum="0" Maximum="100" Value="{Binding Volume}" />
+        <Button Classes="icon" Click="OnExitClick" ToolTip.Tip="{Binding Text.AmbientExit}">
+          <PathIcon Width="22" Height="22" Data="{StaticResource ExitFullIcon}" />
+        </Button>
+      </StackPanel>
+    </Border>
+  </Panel>
+</Window>

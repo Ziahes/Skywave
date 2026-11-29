@@ -20,17 +20,19 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 - 🎨 **Diseño al estilo Spotify**: barra lateral de arriba abajo, tarjetas de emisoras con logos grandes y animaciones suaves.
 - 🎤 **Reconocimiento de canciones**: Skywave escucha la emisora y te dice qué canción suena, con la portada del disco.
 - 💿 **Página Reproduciendo**: la portada del disco o la carátula de la emisora en grande, latiendo con los graves, sobre un fondo difuminado con sus colores.
+- 🧭 **Descubrir**: filas de emisoras elegidas para ti, según los géneros y el país que más escuchas, más tendencias y sorpresas al azar.
+- 🖥️ **Modo ambiente**: Reproduciendo a pantalla completa, con fondo en movimiento y visualizador, ideal para un segundo monitor o una tele.
+- 🎧 **Abre la canción** en Spotify, YouTube, YouTube Music o Apple Music con un clic.
 - 🌈 **Temas de color**: Skywave y siete más, como Amatista, Esmeralda, Atardecer u Océano, con vista previa al momento.
 - ⬆️ **Actualizaciones desde la app**: busca una versión nueva e instálala sin salir de Skywave.
 - 📊 **Visualizador en tiempo real**: barras de frecuencia que siguen la música, en el reproductor, en Reproduciendo y en el mini reproductor.
 - 🎮 **Discord**: muestra "Escuchando Skywave" con la emisora, la canción y el logo en tu perfil de Discord.
-- 🔎 **Búsqueda de emisoras** por nombre, con desplegables de país y género sacados del catálogo real.
+- 🔎 **Búsqueda de emisoras** por nombre, con desplegables de país y género en los que también puedes escribir.
 - 🔥 **Emisoras populares al abrir**, para que siempre haya algo que escuchar.
 - ❤️ **Favoritas**: guarda tus emisoras con un corazón y tenlas a un clic.
 - 🕘 **Recientes**: tu historial de escucha, listo para volver a sonar.
 - ⏯️ **Sigue donde lo dejaste**: tu última emisora te espera al abrir Skywave.
 - 🖼️ **Logos de las emisoras** en la lista y en el reproductor, buscados en la mejor calidad posible.
-- 📋 **Copia o busca la canción** en YouTube o Spotify con un clic.
 - 📜 **Historial de canciones**: las últimas 100 canciones que has escuchado, con su emisora y su hora.
 - 🗔 **Vive en la bandeja**: sigue sonando al cerrar la ventana, con controles desde el icono.
 - 🔁 **Reconexión automática** cuando una emisora se corta.
@@ -111,6 +113,7 @@ Los logos de las emisoras se guardan en `%LOCALAPPDATA%\Skywave\Logos\`.
 - Reproducción de audio con [LibVLC](https://www.videolan.org/vlc/libvlc.html) a través de [LibVLCSharp](https://code.videolan.org/videolan/LibVLCSharp) (LGPL-2.1).
 - Salida y análisis de audio con [NAudio](https://github.com/naudio/NAudio).
 - Interfaz hecha con [Avalonia](https://avaloniaui.net).
+- Enlaces a las canciones con [song.link](https://odesli.co) (Odesli).
 - Reconocimiento de canciones adaptado de [ShazamIO](https://github.com/shazamio/ShazamIO) y [shazamio-core](https://github.com/shazamio/shazamio-core) (MIT). Ver [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
   Skywave no está afiliado a Shazam ni a Apple; el reconocimiento usa un servicio no oficial que puede dejar de funcionar en cualquier momento.
 

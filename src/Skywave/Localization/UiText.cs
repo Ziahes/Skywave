@@ -10,6 +10,8 @@ public sealed class UiText
     public required string SearchNameHint { get; init; }
     public required string AnyCountry { get; init; }
     public required string AnyGenre { get; init; }
+    public required string CountrySearchHint { get; init; }
+    public required string GenreSearchHint { get; init; }
     public required string SearchButton { get; init; }
     public required string EmptyHint { get; init; }
 
@@ -101,6 +103,20 @@ public sealed class UiText
     public required string SongsSubtitle { get; init; }
     public required string TabDiscord { get; init; }
     public required string TabNowPlaying { get; init; }
+    public required string TabDiscover { get; init; }
+    public required string AmbientMode { get; init; }
+    public required string AmbientExit { get; init; }
+    public required string DiscoverSubtitle { get; init; }
+    public required string DiscoverBecauseFormat { get; init; }
+    public required string DiscoverPopularFormat { get; init; }
+    public required string DiscoverTrending { get; init; }
+    public required string DiscoverSurprise { get; init; }
+    public required string DiscoverShuffle { get; init; }
+    public required string DiscoverRefresh { get; init; }
+    public required string DiscoverLoading { get; init; }
+    public required string DiscoverError { get; init; }
+    public required string ScrollLeft { get; init; }
+    public required string ScrollRight { get; init; }
     public required string NowPlayingEmpty { get; init; }
     public required string NowPlayingEmptyHint { get; init; }
     public required string BrowseStations { get; init; }
@@ -113,6 +129,8 @@ public sealed class UiText
         SearchNameHint = "Station name",
         AnyCountry = "All countries",
         AnyGenre = "All genres",
+        CountrySearchHint = "Type a country…",
+        GenreSearchHint = "Type a genre…",
         SearchButton = "Search",
         EmptyHint = "Search stations by name, country or genre.",
         Searching = "Searching…",
@@ -145,9 +163,9 @@ public sealed class UiText
         TabSongs = "Songs",
         SongsEmpty = "The songs you hear will appear here.",
         CopySong = "Copy song",
-        SearchSong = "Search song",
-        SearchYouTube = "Search on YouTube",
-        SearchSpotify = "Search on Spotify",
+        SearchSong = "Listen on…",
+        SearchYouTube = "Open on YouTube",
+        SearchSpotify = "Open on Spotify",
         SongCopied = "Song copied",
         Equalizer = "Equalizer",
         EqualizerOff = "Off",
@@ -199,13 +217,27 @@ public sealed class UiText
         SongsSubtitle = "Every song you have heard",
         TabDiscord = "Discord",
         TabNowPlaying = "Now playing",
+        TabDiscover = "Discover",
+        AmbientMode = "Ambient mode",
+        AmbientExit = "Exit (Esc)",
+        DiscoverSubtitle = "Stations picked for you",
+        DiscoverBecauseFormat = "Because you like {0}",
+        DiscoverPopularFormat = "Popular in {0}",
+        DiscoverTrending = "Trending now",
+        DiscoverSurprise = "Surprise me",
+        DiscoverShuffle = "Show others",
+        DiscoverRefresh = "Refresh",
+        DiscoverLoading = "Finding stations for you…",
+        DiscoverError = "Couldn't load the recommendations. Check your connection and try again.",
+        ScrollLeft = "Previous",
+        ScrollRight = "Next",
         NowPlayingEmpty = "Nothing is playing yet",
         NowPlayingEmptyHint = "Pick a station to start listening.",
         BrowseStations = "Browse stations",
         DiscordToggle = "Show what I'm listening to on my Discord profile",
         DiscordHelp = "Your profile will show \"Listening to Skywave\" with the station, the song and its logo. Discord needs to be open on this computer.",
         Shortcuts = "Keyboard shortcuts",
-        ShortcutsHelp = "Space · Play / stop\nCtrl+F · Search\nCtrl+D · Favorite the current station\nCtrl+1…5 · Switch sections\nCtrl+↑ / Ctrl+↓ · Volume\nCtrl+Shift+C · Copy the song\nMedia keys · Play / stop, next / previous favorite",
+        ShortcutsHelp = "Space · Play / stop\nCtrl+F · Search\nCtrl+D · Favorite the current station\nCtrl+1…6 · Switch sections\nCtrl+↑ / Ctrl+↓ · Volume\nCtrl+Shift+C · Copy the song\nMedia keys · Play / stop, next / previous favorite",
     };
 
     public static UiText Spanish { get; } = new()
@@ -214,6 +246,8 @@ public sealed class UiText
         SearchNameHint = "Nombre de la emisora",
         AnyCountry = "Todos los países",
         AnyGenre = "Todos los géneros",
+        CountrySearchHint = "Escribe un país…",
+        GenreSearchHint = "Escribe un género…",
         SearchButton = "Buscar",
         EmptyHint = "Busca emisoras por nombre, país o género.",
         Searching = "Buscando…",
@@ -246,9 +280,9 @@ public sealed class UiText
         TabSongs = "Canciones",
         SongsEmpty = "Aquí aparecerán las canciones que escuches.",
         CopySong = "Copiar canción",
-        SearchSong = "Buscar canción",
-        SearchYouTube = "Buscar en YouTube",
-        SearchSpotify = "Buscar en Spotify",
+        SearchSong = "Escuchar en…",
+        SearchYouTube = "Abrir en YouTube",
+        SearchSpotify = "Abrir en Spotify",
         SongCopied = "Canción copiada",
         Equalizer = "Ecualizador",
         EqualizerOff = "Desactivado",
@@ -300,13 +334,27 @@ public sealed class UiText
         SongsSubtitle = "Todas las canciones que has escuchado",
         TabDiscord = "Discord",
         TabNowPlaying = "Reproduciendo",
+        TabDiscover = "Descubrir",
+        AmbientMode = "Modo ambiente",
+        AmbientExit = "Salir (Esc)",
+        DiscoverSubtitle = "Emisoras elegidas para ti",
+        DiscoverBecauseFormat = "Porque te gusta {0}",
+        DiscoverPopularFormat = "Popular en {0}",
+        DiscoverTrending = "Tendencias",
+        DiscoverSurprise = "Sorpréndeme",
+        DiscoverShuffle = "Otras",
+        DiscoverRefresh = "Actualizar",
+        DiscoverLoading = "Buscando emisoras para ti…",
+        DiscoverError = "No se han podido cargar las recomendaciones. Revisa tu conexión y vuelve a intentarlo.",
+        ScrollLeft = "Anteriores",
+        ScrollRight = "Siguientes",
         NowPlayingEmpty = "Todavía no suena nada",
         NowPlayingEmptyHint = "Elige una emisora para empezar a escuchar.",
         BrowseStations = "Buscar emisoras",
         DiscordToggle = "Mostrar en mi perfil de Discord lo que estoy escuchando",
         DiscordHelp = "Tu perfil mostrará \"Escuchando Skywave\" con la emisora, la canción y su logo. Discord tiene que estar abierto en este ordenador.",
         Shortcuts = "Atajos de teclado",
-        ShortcutsHelp = "Espacio · Reproducir / detener\nCtrl+F · Buscar\nCtrl+D · Favorita la emisora actual\nCtrl+1…5 · Cambiar de sección\nCtrl+↑ / Ctrl+↓ · Volumen\nCtrl+Shift+C · Copiar la canción\nTeclas multimedia · Reproducir / detener, favorita siguiente / anterior",
+        ShortcutsHelp = "Espacio · Reproducir / detener\nCtrl+F · Buscar\nCtrl+D · Favorita la emisora actual\nCtrl+1…6 · Cambiar de sección\nCtrl+↑ / Ctrl+↓ · Volumen\nCtrl+Shift+C · Copiar la canción\nTeclas multimedia · Reproducir / detener, favorita siguiente / anterior",
     };
 
     public static IReadOnlyList<UiText> All { get; } = [English, Spanish];

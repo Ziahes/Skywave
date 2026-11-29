@@ -67,6 +67,16 @@ public static partial class LogoLoader
 
     private static readonly ConcurrentDictionary<string, Task<Bitmap?>> Covers = new();
 
+    /// <summary>The icon a website shows for itself (as browsers do), cached like station logos.</summary>
+    public static Task<Bitmap?> LoadSiteIconAsync(string site)
+    {
+        if (WebUrl(site) is not { } homepage)
+            return Task.FromResult<Bitmap?>(null);
+
+        var key = "site|" + homepage.GetLeftPart(UriPartial.Authority);
+        return Cache.GetOrAdd(key, _ => ResolveAsync(key, null, homepage));
+    }
+
     /// <summary>Downloads an album cover. Recent covers stay in memory, so a repeated song shows at once.</summary>
     public static Task<Bitmap?> LoadCoverAsync(string url)
     {

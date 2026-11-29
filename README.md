@@ -20,17 +20,19 @@ so you can find a station by name, country or genre and start listening in secon
 - 🎨 **Spotify-style design**: a full-height sidebar, station cards with big logos and smooth animations.
 - 🎤 **Song recognition**: Skywave listens to the station and tells you which song is playing, with its album cover.
 - 💿 **Now playing page**: the album cover or station artwork in large, beating with the bass, over a blurred background in its own colors.
+- 🧭 **Discover**: rows of stations picked for you, from the genres and country you listen to most, plus what's trending and random surprises.
+- 🖥️ **Ambient mode**: Now playing full screen, with a drifting background and the visualizer, ideal for a second screen or a TV.
+- 🎧 **Open the song** on Spotify, YouTube, YouTube Music or Apple Music with one click.
 - 🌈 **Color themes**: Skywave plus seven more, like Amethyst, Emerald, Sunset or Ocean, previewed live.
 - ⬆️ **Updates from the app**: check for a new version and install it without leaving Skywave.
 - 📊 **Real-time visualizer**: frequency bars that follow the music, in the player, the Now playing page and the mini player.
 - 🎮 **Discord**: shows "Listening to Skywave" with the station, song and logo on your Discord profile.
-- 🔎 **Station search** by name, with country and genre dropdowns built from the real catalog.
+- 🔎 **Station search** by name, with country and genre dropdowns you can also type into.
 - 🔥 **Popular stations on launch**, so there is always something to listen to.
 - ❤️ **Favorites**: save your stations with a heart and keep them one click away.
 - 🕘 **Recent stations**: your listening history, ready to play again.
 - ⏯️ **Pick up where you left off**: your last station is waiting when you open Skywave.
 - 🖼️ **Station logos** in the list and in the player, looked up in the best quality available.
-- 📋 **Copy or search the song** on YouTube or Spotify with one click.
 - 📜 **Song history**: the last 100 songs you heard, with their station and time.
 - 🗔 **Lives in the tray**: keeps playing when you close the window, with controls from the tray icon.
 - 🔁 **Automatic reconnection** when a station drops.
@@ -111,6 +113,7 @@ Station logos are cached in `%LOCALAPPDATA%\Skywave\Logos\`.
 - Audio playback by [LibVLC](https://www.videolan.org/vlc/libvlc.html) through [LibVLCSharp](https://code.videolan.org/videolan/LibVLCSharp) (LGPL-2.1).
 - Audio output and analysis with [NAudio](https://github.com/naudio/NAudio).
 - Interface built with [Avalonia](https://avaloniaui.net).
+- Song links by [song.link](https://odesli.co) (Odesli).
 - Song recognition adapted from [ShazamIO](https://github.com/shazamio/ShazamIO) and [shazamio-core](https://github.com/shazamio/shazamio-core) (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
   Skywave is not affiliated with Shazam or Apple; recognition uses an unofficial service that may stop working at any time.
 

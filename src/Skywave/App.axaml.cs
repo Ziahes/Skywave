@@ -30,6 +30,7 @@ public partial class App : Application
     private NativeMenuItem? _showItem;
     private NativeMenuItem? _playItem;
     private NativeMenuItem? _exitItem;
+    private AmbientWindow? _ambient;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -48,6 +49,7 @@ public partial class App : Application
             desktop.MainWindow = _window;
 
             viewModel.MiniPlayerRequested += (_, _) => ShowMiniPlayer();
+            viewModel.AmbientRequested += (_, _) => ShowAmbient();
             viewModel.MainWindowRequested += (_, _) => ShowWindow();
             viewModel.SongStarted += (_, song) => ShowSongNotification(song);
             viewModel.UpdateReadyToInstall += launch =>
@@ -210,6 +212,36 @@ public partial class App : Application
         _window?.Hide();
         _miniPlayer.Show();
         _miniPlayer.Activate();
+    }
+
+    /// <summary>Opens ambient mode full screen on the monitor where the main window is.</summary>
+    private void ShowAmbient()
+    {
+        if (_viewModel is null || _window is null)
+            return;
+
+        if (_ambient is not null)
+        {
+            _ambient.Activate();
+            return;
+        }
+
+        var screen = _window.Screens.ScreenFromWindow(_window) ?? _window.Screens.Primary;
+        _ambient = new AmbientWindow { DataContext = _viewModel };
+        if (screen is not null)
+        {
+            _ambient.Position = screen.Bounds.TopLeft;
+            _ambient.Width = screen.Bounds.Width / screen.Scaling;
+            _ambient.Height = screen.Bounds.Height / screen.Scaling;
+        }
+
+        _ambient.WindowState = WindowState.FullScreen;
+        _ambient.Closed += (_, _) =>
+        {
+            _ambient = null;
+            _window?.Activate();
+        };
+        _ambient.Show();
     }
 
     private void ShowSongNotification(SongEntry song)

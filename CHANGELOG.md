@@ -9,6 +9,28 @@ All notable changes to Skywave are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-11-29
+
+New stations to find, and a way to enjoy them on the big screen.
+
+### Added
+
+- **Discover**: a new section with rows of stations picked for you. "Because you like…" follows the
+  genres you listen to most (favorites count double), "Popular in…" shows your country's most played
+  stations, "Trending now" what people are listening to, and "Surprise me" random stations with a
+  button for others. Rows scroll sideways with arrows or Shift+wheel, and Refresh rebuilds them.
+- **Ambient mode**: Now playing full screen on the monitor where Skywave is, with the artwork in
+  large, a slowly drifting background, a visualizer along the bottom, and controls that appear when
+  the mouse moves. Esc exits.
+- **Open the song** on Spotify, YouTube, YouTube Music or Apple Music: round buttons on the Now
+  playing page open the exact song, found with song.link, or a search when it isn't found. The
+  player bar menu and the song history open the exact song too.
+
+### Changed
+
+- The **country and genre** dropdowns can be searched by typing, ignoring accents and capitals.
+- Section shortcuts are now Ctrl+1…6, with Discover as Ctrl+2.
+
 ## [0.6.0] - 2026-11-29
 
 Skywave now knows what's playing, and it shows.
@@ -147,6 +169,7 @@ Skywave's first release.
 - Pinned `Tmds.DBus.Protocol` to 0.21.3 to avoid the vulnerability
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) inherited from Avalonia.
 
+[0.7.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.4.0

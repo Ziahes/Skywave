@@ -25,15 +25,22 @@ public sealed class RadioBrowserClient : IDisposable
         _http.DefaultRequestHeaders.UserAgent.ParseAdd($"Skywave/{version}");
     }
 
-    public async Task<IReadOnlyList<Station>> SearchAsync(
-        string name, string countryCode, string tag, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<Station>> SearchAsync(
+        string name, string countryCode, string tag, CancellationToken cancellationToken) =>
+        QueryAsync("clickcount", name, countryCode, tag, 100, cancellationToken);
+
+    /// <summary>
+    /// Stations in a given order: "clickcount" (most played), "clicktrend" (trending now) or "random".
+    /// </summary>
+    public async Task<IReadOnlyList<Station>> QueryAsync(
+        string order, string? name, string? countryCode, string? tag, int limit, CancellationToken cancellationToken)
     {
         var query = new List<string>
         {
             "hidebroken=true",
-            "order=clickcount",
+            $"order={order}",
             "reverse=true",
-            "limit=100",
+            $"limit={limit}",
         };
 
         if (!string.IsNullOrWhiteSpace(name)) query.Add($"name={Uri.EscapeDataString(name)}");

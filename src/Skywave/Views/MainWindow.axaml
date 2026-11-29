@@ -16,6 +16,12 @@
   <Window.Resources>
     <StreamGeometry x:Key="HeartFilled">M12,21.35l-1.45-1.32C5.4,15.36,2,12.28,2,8.5C2,5.42,4.42,3,7.5,3c1.74,0,3.41,0.81,4.5,2.09C13.09,3.81,14.76,3,16.5,3C19.58,3,22,5.42,22,8.5c0,3.78-3.4,6.86-8.55,11.54L12,21.35z</StreamGeometry>
     <StreamGeometry x:Key="HeartOutline">M16.5,3c-1.74,0-3.41,0.81-4.5,2.09C10.91,3.81,9.24,3,7.5,3C4.42,3,2,5.42,2,8.5c0,3.78,3.4,6.86,8.55,11.54L12,21.35l1.45-1.32C18.6,15.36,22,12.28,22,8.5C22,5.42,19.58,3,16.5,3z M12.1,18.55l-0.1,0.1l-0.1-0.1C7.14,14.24,4,11.39,4,8.5C4,6.5,5.5,5,7.5,5c1.54,0,3.04,0.99,3.57,2.36h1.87C13.46,5.99,14.96,5,16.5,5c2,0,3.5,1.5,3.5,3.5C20,11.39,16.86,14.24,12.1,18.55z</StreamGeometry>
+    <StreamGeometry x:Key="CompassIcon">M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z</StreamGeometry>
+    <StreamGeometry x:Key="ChevronLeftIcon">M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z</StreamGeometry>
+    <StreamGeometry x:Key="ChevronRightIcon">M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z</StreamGeometry>
+    <StreamGeometry x:Key="ShuffleIcon">M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z</StreamGeometry>
+    <StreamGeometry x:Key="FullscreenIcon">M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z</StreamGeometry>
+    <StreamGeometry x:Key="OpenIcon">M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z</StreamGeometry>
     <StreamGeometry x:Key="CopyIcon">M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z</StreamGeometry>
     <StreamGeometry x:Key="MiniPlayerIcon">M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z</StreamGeometry>
     <StreamGeometry x:Key="SearchIcon">M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z</StreamGeometry>
@@ -133,6 +139,34 @@
       <Setter Property="Padding" Value="24,0" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <!-- Buttons to open the song on music platforms -->
+    <Style Selector="Button.chip">
+      <Setter Property="Background" Value="{DynamicResource InputBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="14,7" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.chip.round">
+      <Setter Property="Padding" Value="10" />
+      <Setter Property="CornerRadius" Value="20" />
+    </Style>
+    <Style Selector="Button.chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ActiveHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <!-- Country and genre pickers: look like the search box -->
+    <Style Selector="Button.picker">
+      <Setter Property="Background" Value="{DynamicResource InputBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="16,0,14,0" />
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="Button.picker:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ActiveBrush}" />
     </Style>
 
     <!-- Station cards -->
@@ -254,6 +288,12 @@
           </ListBoxItem>
           <ListBoxItem>
             <StackPanel Orientation="Horizontal" Spacing="14">
+              <PathIcon Width="20" Height="20" Data="{StaticResource CompassIcon}" />
+              <TextBlock Text="{Binding Text.TabDiscover}" VerticalAlignment="Center" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="14">
               <PathIcon Width="20" Height="20" Data="{StaticResource SearchIcon}" />
               <TextBlock Text="{Binding Text.TabSearch}" VerticalAlignment="Center" />
             </StackPanel>
@@ -294,6 +334,10 @@
                   Content="{Binding Text.ClearHistory}"
                   Command="{Binding ClearHistoryCommand}"
                   IsVisible="{Binding ShowClearHistory}" />
+          <Button Grid.Column="1" VerticalAlignment="Bottom" CornerRadius="16"
+                  Content="{Binding Text.DiscoverRefresh}"
+                  Command="{Binding LoadDiscoverCommand}"
+                  IsVisible="{Binding IsDiscoverTab}" />
         </Grid>
 
         <StackPanel Margin="0,18,0,0" Spacing="8" IsVisible="{Binding IsSearchTab}">
@@ -307,12 +351,15 @@
                          Text="{Binding SearchName}" />
               </Grid>
             </Border>
-            <ComboBox Grid.Column="1" Classes="pill" Margin="0,0,10,0" MaxDropDownHeight="360"
-                      ItemsSource="{Binding Countries}"
-                      SelectedItem="{Binding SelectedCountry}" />
-            <ComboBox Grid.Column="2" Classes="pill" Margin="0,0,10,0" MaxDropDownHeight="360"
-                      ItemsSource="{Binding Genres}"
-                      SelectedItem="{Binding SelectedGenre}" />
+            <!-- Dropdowns that can also be searched by typing -->
+            <v:FilterPicker Grid.Column="1" Margin="0,0,10,0"
+                            ItemsSource="{Binding Countries}"
+                            SelectedItem="{Binding SelectedCountry}"
+                            SearchHint="{Binding Text.CountrySearchHint}" />
+            <v:FilterPicker Grid.Column="2" Margin="0,0,10,0"
+                            ItemsSource="{Binding Genres}"
+                            SelectedItem="{Binding SelectedGenre}"
+                            SearchHint="{Binding Text.GenreSearchHint}" />
             <Button Grid.Column="3" Classes="accent pill"
                     Content="{Binding Text.SearchButton}" IsDefault="True"
                     Command="{Binding SearchCommand}" />
@@ -333,6 +380,109 @@
                  Foreground="{DynamicResource FaintBrush}"
                  Text="{Binding EmptyHintText}"
                  IsVisible="{Binding !HasItems}" />
+
+      <!-- Discover: rows of recommended stations -->
+      <ProgressBar Grid.Row="1" VerticalAlignment="Top" Margin="32,0"
+                   Height="2" MinHeight="2" IsIndeterminate="True"
+                   IsVisible="{Binding IsDiscoverLoading}" />
+      <TextBlock Grid.Row="1" Margin="40,0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                 TextAlignment="Center" TextWrapping="Wrap" FontSize="15"
+                 Foreground="{DynamicResource FaintBrush}"
+                 Text="{Binding DiscoverStatus}"
+                 IsVisible="{Binding IsDiscoverTab}" />
+      <ScrollViewer x:Name="DiscoverHost" Grid.Row="1" IsVisible="{Binding IsDiscoverTab}"
+                    HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding DiscoverSections}" Margin="26,4,26,24">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="m:DiscoverSection">
+              <StackPanel Margin="0,0,0,18">
+                <Grid ColumnDefinitions="*,Auto" Margin="6,0,6,2">
+                  <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Classes="chip" IsVisible="{Binding CanShuffle}"
+                            Command="{Binding #DiscoverHost.((vm:MainWindowViewModel)DataContext).ShuffleSectionCommand}"
+                            CommandParameter="{Binding}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Width="13" Height="13" Data="{StaticResource ShuffleIcon}" />
+                        <TextBlock Text="{Binding #DiscoverHost.((vm:MainWindowViewModel)DataContext).Text.DiscoverShuffle}" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="chip round" Click="OnDiscoverScrollLeft"
+                            ToolTip.Tip="{Binding #DiscoverHost.((vm:MainWindowViewModel)DataContext).Text.ScrollLeft}">
+                      <PathIcon Width="16" Height="16" Data="{StaticResource ChevronLeftIcon}" />
+                    </Button>
+                    <Button Classes="chip round" Click="OnDiscoverScrollRight"
+                            ToolTip.Tip="{Binding #DiscoverHost.((vm:MainWindowViewModel)DataContext).Text.ScrollRight}">
+                      <PathIcon Width="16" Height="16" Data="{StaticResource ChevronRightIcon}" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+
+                <ListBox Classes="cards" ItemsSource="{Binding Stations}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                         ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                         DoubleTapped="OnDiscoverDoubleTapped">
+                  <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="m:Station">
+                      <StackPanel Width="164" Spacing="12">
+                        <Panel Width="164" Height="164">
+                          <Border CornerRadius="10" ClipToBounds="True" Background="{DynamicResource TileBrush}">
+                            <Panel>
+                              <TextBlock Text="{Binding Initial}"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                                         FontSize="56" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
+                                         IsVisible="{Binding !HasLogo}" />
+                              <Border Background="#F2F4F8" Padding="16" IsVisible="{Binding HasLogo}">
+                                <Image Source="{Binding Logo}" Stretch="Uniform" />
+                              </Border>
+                            </Panel>
+                          </Border>
+
+                          <Button Classes="cardheart" Classes.favorite="{Binding IsFavorite}"
+                                  HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6"
+                                  Command="{Binding #DiscoverHost.((vm:MainWindowViewModel)DataContext).ToggleFavoriteCommand}"
+                                  CommandParameter="{Binding}"
+                                  ToolTip.Tip="{Binding #DiscoverHost.((vm:MainWindowViewModel)DataContext).Text.FavoriteTip}">
+                            <Panel>
+                              <PathIcon Width="16" Height="16" Foreground="{StaticResource FavoriteBrush}"
+                                        Data="{StaticResource HeartFilled}" IsVisible="{Binding IsFavorite}" />
+                              <PathIcon Width="16" Height="16" Foreground="{DynamicResource TextBrush}"
+                                        Data="{StaticResource HeartOutline}" IsVisible="{Binding !IsFavorite}" />
+                            </Panel>
+                          </Button>
+
+                          <Button Classes="accent cardplay"
+                                  HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8"
+                                  Width="44" Height="44" CornerRadius="22" Padding="0"
+                                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                  Command="{Binding #DiscoverHost.((vm:MainWindowViewModel)DataContext).PlayCommand}"
+                                  CommandParameter="{Binding}">
+                            <PathIcon Width="16" Height="16" Data="{StaticResource PlayIcon}" />
+                          </Button>
+                        </Panel>
+
+                        <StackPanel Spacing="3">
+                          <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
+                                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayName}" />
+                          <TextBlock Text="{Binding Subtitle}" FontSize="12" Height="32"
+                                     Foreground="{DynamicResource MutedBrush}"
+                                     TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
 
       <ListBox x:Name="StationList"
                Grid.Row="1" Margin="24,8,24,0" Classes="cards"
@@ -422,11 +572,11 @@
                 </Button>
                 <Button Classes="link" Content="YouTube"
                         Command="{Binding #SongList.((vm:MainWindowViewModel)DataContext).SearchYouTubeCommand}"
-                        CommandParameter="{Binding Title}"
+                        CommandParameter="{Binding}"
                         ToolTip.Tip="{Binding #SongList.((vm:MainWindowViewModel)DataContext).Text.SearchYouTube}" />
                 <Button Classes="link" Content="Spotify"
                         Command="{Binding #SongList.((vm:MainWindowViewModel)DataContext).SearchSpotifyCommand}"
-                        CommandParameter="{Binding Title}"
+                        CommandParameter="{Binding}"
                         ToolTip.Tip="{Binding #SongList.((vm:MainWindowViewModel)DataContext).Text.SearchSpotify}" />
               </StackPanel>
             </Grid>
@@ -455,6 +605,13 @@
           </Image>
         </Panel>
         <Border IsHitTestVisible="False" Background="{DynamicResource FadeGradientBrush}" />
+
+        <!-- Ambient mode: full screen -->
+        <Button Classes="chip round" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,24,28,0"
+                ZIndex="10" Command="{Binding OpenAmbientCommand}" ToolTip.Tip="{Binding Text.AmbientMode}"
+                IsVisible="{Binding HasCurrentStation}">
+          <PathIcon Width="18" Height="18" Data="{StaticResource FullscreenIcon}" />
+        </Button>
 
         <!-- Nothing playing yet -->
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10"
@@ -521,20 +678,60 @@
               <TextBlock Text="{Binding NowPlaying}" FontSize="18" FontWeight="SemiBold"
                          Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis" MaxWidth="520" Margin="4,0,0,0" />
-              <Button Classes="icon" Command="{Binding CopySongCommand}" CommandParameter="{Binding NowPlaying}"
-                      ToolTip.Tip="{Binding Text.CopySong}">
-                <PathIcon Width="15" Height="15" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource CopyIcon}" />
+            </StackPanel>
+
+            <!-- Open the song on each platform, or copy its name -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,14,0,0"
+                        IsVisible="{Binding HasNowPlaying}">
+              <Button Classes="chip round" Command="{Binding OpenNowPlayingOnCommand}" CommandParameter="spotify"
+                      ToolTip.Tip="Spotify">
+                <Panel Width="20" Height="20">
+                  <Border CornerRadius="5" ClipToBounds="True"
+                          IsVisible="{Binding SpotifyIcon, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Image Source="{Binding SpotifyIcon}" Stretch="Uniform" />
+                  </Border>
+                  <PathIcon Width="14" Height="14" Data="{StaticResource OpenIcon}"
+                            IsVisible="{Binding SpotifyIcon, Converter={x:Static ObjectConverters.IsNull}}" />
+                </Panel>
               </Button>
-              <Button Classes="icon" ToolTip.Tip="{Binding Text.SearchSong}">
-                <PathIcon Width="16" Height="16" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource SearchIcon}" />
-                <Button.Flyout>
-                  <MenuFlyout>
-                    <MenuItem Header="{Binding Text.SearchYouTube}" Command="{Binding SearchYouTubeCommand}"
-                              CommandParameter="{Binding NowPlaying}" />
-                    <MenuItem Header="{Binding Text.SearchSpotify}" Command="{Binding SearchSpotifyCommand}"
-                              CommandParameter="{Binding NowPlaying}" />
-                  </MenuFlyout>
-                </Button.Flyout>
+              <Button Classes="chip round" Command="{Binding OpenNowPlayingOnCommand}" CommandParameter="youtube"
+                      ToolTip.Tip="YouTube">
+                <Panel Width="20" Height="20">
+                  <Border CornerRadius="5" ClipToBounds="True"
+                          IsVisible="{Binding YouTubeIcon, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Image Source="{Binding YouTubeIcon}" Stretch="Uniform" />
+                  </Border>
+                  <PathIcon Width="14" Height="14" Data="{StaticResource OpenIcon}"
+                            IsVisible="{Binding YouTubeIcon, Converter={x:Static ObjectConverters.IsNull}}" />
+                </Panel>
+              </Button>
+              <Button Classes="chip round" Command="{Binding OpenNowPlayingOnCommand}" CommandParameter="youtubeMusic"
+                      ToolTip.Tip="YouTube Music">
+                <Panel Width="20" Height="20">
+                  <Border CornerRadius="5" ClipToBounds="True"
+                          IsVisible="{Binding YouTubeMusicIcon, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Image Source="{Binding YouTubeMusicIcon}" Stretch="Uniform" />
+                  </Border>
+                  <PathIcon Width="14" Height="14" Data="{StaticResource OpenIcon}"
+                            IsVisible="{Binding YouTubeMusicIcon, Converter={x:Static ObjectConverters.IsNull}}" />
+                </Panel>
+              </Button>
+              <Button Classes="chip round" Command="{Binding OpenNowPlayingOnCommand}" CommandParameter="appleMusic"
+                      ToolTip.Tip="Apple Music">
+                <Panel Width="20" Height="20">
+                  <Border CornerRadius="5" ClipToBounds="True"
+                          IsVisible="{Binding AppleMusicIcon, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Image Source="{Binding AppleMusicIcon}" Stretch="Uniform" />
+                  </Border>
+                  <PathIcon Width="14" Height="14" Data="{StaticResource OpenIcon}"
+                            IsVisible="{Binding AppleMusicIcon, Converter={x:Static ObjectConverters.IsNull}}" />
+                </Panel>
+              </Button>
+              <Button Classes="chip round" Command="{Binding CopySongCommand}" CommandParameter="{Binding NowPlaying}"
+                      ToolTip.Tip="{Binding Text.CopySong}">
+                <Panel Width="20" Height="20">
+                  <PathIcon Width="15" Height="15" Data="{StaticResource CopyIcon}" />
+                </Panel>
               </Button>
             </StackPanel>
 
@@ -617,12 +814,10 @@
                 <PathIcon Width="14" Height="14" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource SearchIcon}" />
                 <Button.Flyout>
                   <MenuFlyout>
-                    <MenuItem Header="{Binding Text.SearchYouTube}"
-                              Command="{Binding SearchYouTubeCommand}"
-                              CommandParameter="{Binding NowPlaying}" />
-                    <MenuItem Header="{Binding Text.SearchSpotify}"
-                              Command="{Binding SearchSpotifyCommand}"
-                              CommandParameter="{Binding NowPlaying}" />
+                    <MenuItem Header="Spotify" Command="{Binding OpenNowPlayingOnCommand}" CommandParameter="spotify" />
+                    <MenuItem Header="YouTube" Command="{Binding OpenNowPlayingOnCommand}" CommandParameter="youtube" />
+                    <MenuItem Header="YouTube Music" Command="{Binding OpenNowPlayingOnCommand}" CommandParameter="youtubeMusic" />
+                    <MenuItem Header="Apple Music" Command="{Binding OpenNowPlayingOnCommand}" CommandParameter="appleMusic" />
                   </MenuFlyout>
                 </Button.Flyout>
               </Button>

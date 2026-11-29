@@ -12,6 +12,9 @@ public sealed class SongEntry
     public string StationName { get; set; } = "";
     public DateTime PlayedAt { get; set; }
 
+    /// <summary>Apple Music id from the recognition, used to open the exact song on each platform.</summary>
+    public string? AppleId { get; set; }
+
     [JsonIgnore]
     public string Details
     {
