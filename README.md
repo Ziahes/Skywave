@@ -9,6 +9,10 @@
 <h1 align="center">SKYWAVE</h1>
 <p align="center"><b>Internet radio for your desktop.</b><br/>Thousands of stations. One double-click away.</p>
 
+
+https://github.com/user-attachments/assets/045204ee-b723-48ec-beb1-5d66786ab180
+
+
 ---
 
 Skywave is a desktop app for listening to **internet radio stations from all over the world**.
