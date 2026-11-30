@@ -10,8 +10,7 @@
 <p align="center"><b>Internet radio for your desktop.</b><br/>Thousands of stations. One double-click away.</p>
 
 
-https://github.com/user-attachments/assets/045204ee-b723-48ec-beb1-5d66786ab180
-
+https://github.com/user-attachments/assets/98060886-1887-4056-9ae6-da3282a26b98
 
 ---
 
