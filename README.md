@@ -43,13 +43,15 @@ so you can find a station by name, country or genre and start listening in secon
 - ⌨️ **Keyboard shortcuts** for playback, search, favorites, tabs and volume.
 - 🎹 **Media keys**: play, stop and skip between favorites from your keyboard, even in the background.
 - 🔔 **Song notices**: a small card announces each new song while Skywave is hidden.
-- 🪟 **Mini player**: a compact, always-on-top window with the station, song, play and volume.
+- 🪟 **Mini player**: a compact window with the station, song, play and volume, in three sizes, with adjustable opacity and volume on the mouse wheel.
+- ⏭️ **Previous / next**: skip between your favorites from the player, like the radio in a car.
+- 📶 **Stream quality** shown on the Now playing page, such as "320 kbps · MP3".
 - 🎚️ **10-band equalizer**: move each band yourself or start from presets like Pop, Rock, Classical or Full bass.
 - 🔈 **Even volume**: every station sounds about as loud as the others, without touching the volume.
 - 💎 **Best quality**: plays the best version of a station when the catalog lists it several times.
 - 🩺 **Self-repairing favorites**: a favorite that stops working is swapped for a working link of the same station.
 - 🔊 **Volume control** that Skywave remembers between sessions.
-- 🌍 **Bilingual**: English and Spanish interface, switchable instantly from Settings.
+- 🌍 **Five languages**: English, Spanish, French, Portuguese and German, switchable instantly from Settings.
 - ⚙️ **Settings panel** with General, Sound, Notices, Discord, Shortcuts and About sections.
 - 🌙 **Clean dark interface**, built with Avalonia.
 
@@ -95,7 +97,7 @@ ISCC.exe installer/skywave.iss
 Skywave/
 ├─ src/
 │  └─ Skywave/            Avalonia app (MVVM)
-│     ├─ Localization/    English and Spanish texts
+│     ├─ Localization/    Interface texts in five languages
 │     ├─ Models/
 │     ├─ Services/        Radio Browser, audio and spectrum analysis, song recognition, updates, Discord and settings
 │     ├─ Themes/          Color themes
@@ -105,7 +107,7 @@ Skywave/
 └─ installer/             Windows installer script (Inno Setup)
 ```
 
-- **Adding or fixing texts**: edit `src/Skywave/Localization/UiText.cs` (same text in both languages).
+- **Adding or fixing texts**: edit `src/Skywave/Localization/UiText.cs` (the same text in every language).
 
 ## 💾 Where data is stored
 

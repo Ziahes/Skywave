@@ -6,7 +6,7 @@ public sealed class AppSettings
 {
     public double Volume { get; set; } = 70;
 
-    /// <summary>Interface language code ("en" or "es"). Null means follow the system language.</summary>
+    /// <summary>Interface language code ("en", "es", "fr", "pt" or "de"). Null means follow the system language.</summary>
     public string? Language { get; set; }
 
     /// <summary>When true, closing the window keeps Skywave playing in the system tray.</summary>
@@ -43,6 +43,14 @@ public sealed class AppSettings
     public string? Theme { get; set; }
 
     /// <summary>Last position of the mini player on screen, in pixels.</summary>
+    public bool MiniPlayerTopmost { get; set; } = true;
+
+    /// <summary>0 small, 1 normal, 2 large.</summary>
+    public int MiniPlayerSize { get; set; } = 1;
+
+    /// <summary>Opacity in percent, 40 to 100.</summary>
+    public int MiniPlayerOpacity { get; set; } = 100;
+
     public int? MiniPlayerX { get; set; }
     public int? MiniPlayerY { get; set; }
 }

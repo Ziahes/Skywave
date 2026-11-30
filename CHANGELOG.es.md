@@ -9,6 +9,21 @@ Todos los cambios importantes de Skywave se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [versionado semántico](https://semver.org/lang/es/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-11-30
+
+Skywave habla más idiomas y tiene controles más a mano.
+
+### Añadido
+
+- **Francés, portugués y alemán**: toda la interfaz, incluidos los ajustes del ecualizador, los atajos
+  y los nombres de los temas. La primera vez, Skywave sigue el idioma del sistema si lo tiene.
+- **Anterior / siguiente** en Reproduciendo y en la barra del reproductor, para saltar entre tus
+  favoritas (las teclas multimedia ya lo hacían).
+- **Calidad de la emisora** en Reproduciendo, por ejemplo "320 kbps · MP3", indicando cuándo Skywave
+  ha cambiado a una versión mejor de la emisora.
+- **Opciones del mini reproductor** en Ajustes → General: mantenerlo encima o no, tres tamaños y un
+  deslizador de opacidad. La rueda del ratón sobre el mini reproductor cambia el volumen.
+
 ## [0.8.0] - 2026-11-29
 
 Mejor sonido, emisoras que siguen funcionando y un icono renovado.
@@ -207,6 +222,7 @@ Primera versión de Skywave.
 - Fijado `Tmds.DBus.Protocol` en 0.21.3 para evitar la vulnerabilidad
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
 
+[0.9.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.6.0

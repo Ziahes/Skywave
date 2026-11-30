@@ -74,6 +74,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     // Stream actually playing for the current station (it can be a better quality version of it),
     // and the original to go back to if that better version fails before it starts.
     private string? _playingUrl;
+    private Station? _playingVersion;
     private string? _qualityFallbackUrl;
     private int _playRequest;
     private IDisposable? _toastTimer;
@@ -93,6 +94,26 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     [ObservableProperty] private double _volume = 70;
     [ObservableProperty] private string? _nowPlaying;
     [ObservableProperty] private bool _closeToTray = true;
+
+    // Mini player look
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MiniWidth), nameof(MiniHeight))]
+    private int _miniSize = 1;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MiniOpacityValue))]
+    private int _miniOpacity = 100;
+    [ObservableProperty] private bool _miniTopmost = true;
+    [ObservableProperty] private int _editMiniSize;
+    [ObservableProperty] private int _editMiniOpacity;
+    [ObservableProperty] private bool _editMiniTopmost;
+
+    private static readonly double[] MiniScales = [0.8, 1.0, 1.25];
+    private double MiniScale => MiniScales[Math.Clamp(MiniSize, 0, MiniScales.Length - 1)];
+    public double MiniWidth => 400 * MiniScale;
+    public double MiniHeight => 150 * MiniScale;
+    public double MiniOpacityValue => Math.Clamp(MiniOpacity, 40, 100) / 100.0;
+
+    public IReadOnlyList<string> MiniSizeNames => [Text.MiniSizeSmall, Text.MiniSizeNormal, Text.MiniSizeLarge];
     [ObservableProperty] private string? _toast;
     [ObservableProperty] private bool _showSongNotifications = true;
 
@@ -135,6 +156,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         RebuildFilterOptions();
         Volume = Math.Clamp(settings.Volume, 0, 100);
         CloseToTray = settings.CloseToTray;
+        MiniTopmost = settings.MiniPlayerTopmost;
+        MiniSize = Math.Clamp(settings.MiniPlayerSize, 0, 2);
+        MiniOpacity = Math.Clamp(settings.MiniPlayerOpacity, 40, 100);
         ShowSongNotifications = settings.ShowSongNotifications;
         DiscordPresence = settings.DiscordPresence;
         MiniPlayerX = settings.MiniPlayerX;
@@ -172,7 +196,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
 
     public ObservableCollection<Station> Recent { get; } = [];
 
-    public IReadOnlyList<string> LanguageNames { get; } = ["English", "Español"];
+    public IReadOnlyList<string> LanguageNames { get; } = ["English", "Español", "Français", "Português", "Deutsch"];
 
     public ObservableCollection<Station> VisibleStations => SelectedTab switch
     {
@@ -435,6 +459,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         _loadingEqualizer = false;
         ShowBands(_equalizerBands);
         EditCloseToTray = CloseToTray;
+        EditMiniTopmost = MiniTopmost;
+        EditMiniSize = MiniSize;
+        EditMiniOpacity = MiniOpacity;
         EditShowSongNotifications = ShowSongNotifications;
         EditDiscordPresence = DiscordPresence;
         EditTheme = ThemeManager.Find(_themeId);
@@ -504,6 +531,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
     private void SaveSettings()
     {
         CloseToTray = EditCloseToTray;
+        MiniTopmost = EditMiniTopmost;
+        MiniSize = Math.Clamp(EditMiniSize, 0, 2);
+        MiniOpacity = EditMiniOpacity;
         ShowSongNotifications = EditShowSongNotifications;
         DiscordPresence = EditDiscordPresence;
         LanguageIndex = EditLanguageIndex;
@@ -667,6 +697,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         Volume = Volume,
         Language = Text.Code,
         CloseToTray = CloseToTray,
+        MiniPlayerTopmost = MiniTopmost,
+        MiniPlayerSize = MiniSize,
+        MiniPlayerOpacity = MiniOpacity,
         ShowSongNotifications = ShowSongNotifications,
         DiscordPresence = DiscordPresence,
         Theme = _themeId,
@@ -700,6 +733,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         OnPropertyChanged(nameof(PageSubtitle));
         OnPropertyChanged(nameof(VersionText));
         OnPropertyChanged(nameof(UpdateButtonText));
+        OnPropertyChanged(nameof(QualityText));
+        OnPropertyChanged(nameof(MiniSizeNames));
         foreach (var section in DiscoverSections)
             section.Title = DiscoverTitle(section);
         OnPropertyChanged(nameof(DiscoverStatus));
@@ -839,6 +874,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         }
     }
 
+    [RelayCommand]
+    private void PreviousFavorite() => PlayAdjacentFavorite(-1);
+
+    [RelayCommand]
+    private void NextFavorite() => PlayAdjacentFavorite(1);
+
     private void PlayAdjacentFavorite(int direction)
     {
         if (Favorites.Count == 0)
@@ -952,6 +993,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
                 _betterVersions[station.StationUuid] = null;
             _qualityFallbackUrl = null;
             _playingUrl = original;
+            _playingVersion = CurrentStation;
+            OnPropertyChanged(nameof(QualityText));
             _player.Play(original);
         }
         else if (value is PlaybackState.Stopped or PlaybackState.Error && _wantsPlayback)
@@ -1343,6 +1386,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         var request = ++_playRequest;
         _qualityFallbackUrl = null;
         _playingUrl = station.StreamUrl;
+        _playingVersion = station;
+        OnPropertyChanged(nameof(QualityText));
 
         var better = _bestQuality ? await FindBetterVersionAsync(station) : null;
 
@@ -1350,6 +1395,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         if (request != _playRequest || !_wantsPlayback || CurrentStation != station)
             return;
 
+        _playingVersion = better ?? station;
+        OnPropertyChanged(nameof(QualityText));
         if (better is not null)
         {
             _playingUrl = better.StreamUrl;
@@ -1358,6 +1405,25 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         }
 
         _player.Play(_playingUrl);
+    }
+
+    /// <summary>Quality of the stream playing, such as "320 kbps · MP3 · Better quality".</summary>
+    public string QualityText
+    {
+        get
+        {
+            if (_playingVersion is not { } version)
+                return "";
+
+            var parts = new List<string>();
+            if (version.Bitrate > 0)
+                parts.Add($"{version.Bitrate} kbps");
+            if (!string.IsNullOrWhiteSpace(version.Codec))
+                parts.Add(version.Codec.ToUpperInvariant());
+            if (CurrentStation is { } station && version.StationUuid != station.StationUuid)
+                parts.Add(Text.QualityBetter);
+            return string.Join(" · ", parts);
+        }
     }
 
     private async Task<Station?> FindBetterVersionAsync(Station station)

@@ -70,7 +70,10 @@ public sealed partial class SkywaveTheme : ObservableObject
         GradientStops = { new GradientStop(Palette.Hero, 0), new GradientStop(Palette.Window, 0.7) },
     };
 
-    internal void SetLanguage(string code) => Name = code == "es" ? _nameEs : _nameEn;
+    internal void SetLanguage(string code) =>
+        Name = code == "es" ? _nameEs
+            : ThemeManager.OtherNames.TryGetValue((Id, code), out var name) ? name
+            : _nameEn;
 }
 
 /// <summary>
@@ -80,6 +83,18 @@ public sealed partial class SkywaveTheme : ObservableObject
 public static class ThemeManager
 {
     public const string DefaultId = "skywave";
+
+    /// <summary>Theme names in the languages besides English and Spanish.</summary>
+    internal static readonly Dictionary<(string Id, string Code), string> OtherNames = new()
+    {
+        [("amethyst", "fr")] = "Améthyste", [("amethyst", "pt")] = "Ametista", [("amethyst", "de")] = "Amethyst",
+        [("emerald", "fr")] = "Émeraude", [("emerald", "pt")] = "Esmeralda", [("emerald", "de")] = "Smaragd",
+        [("ember", "fr")] = "Braise", [("ember", "pt")] = "Brasa", [("ember", "de")] = "Glut",
+        [("rose", "fr")] = "Rose", [("rose", "pt")] = "Rosa", [("rose", "de")] = "Rosé",
+        [("sunset", "fr")] = "Coucher de soleil", [("sunset", "pt")] = "Pôr do sol", [("sunset", "de")] = "Sonnenuntergang",
+        [("ocean", "fr")] = "Océan", [("ocean", "pt")] = "Oceano", [("ocean", "de")] = "Ozean",
+        [("forest", "fr")] = "Forêt", [("forest", "pt")] = "Floresta", [("forest", "de")] = "Wald",
+    };
 
     public static IReadOnlyList<SkywaveTheme> Themes { get; } =
     [

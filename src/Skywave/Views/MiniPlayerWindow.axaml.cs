@@ -25,6 +25,13 @@ public partial class MiniPlayerWindow : Window
         base.OnClosing(e);
     }
 
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {
+        base.OnPointerWheelChanged(e);
+        if (DataContext is MainWindowViewModel viewModel)
+            viewModel.Volume = Math.Clamp(viewModel.Volume + e.Delta.Y * 5, 0, 100);
+    }
+
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         // Drag the window from anywhere except its controls.

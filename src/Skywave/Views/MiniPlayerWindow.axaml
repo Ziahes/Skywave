@@ -6,9 +6,9 @@
         x:DataType="vm:MainWindowViewModel"
         Title="Skywave"
         Icon="/Assets/skywave.ico"
-        Width="400" Height="150"
+        Width="{Binding MiniWidth}" Height="{Binding MiniHeight}"
         CanResize="False"
-        Topmost="True"
+        Topmost="{Binding MiniTopmost}"
         ShowInTaskbar="False"
         SystemDecorations="None"
         WindowStartupLocation="Manual"
@@ -34,7 +34,9 @@
     </Style>
   </Window.Styles>
 
-  <Border CornerRadius="16" ClipToBounds="True"
+  <!-- The layout is drawn at 400x150 and scaled to the chosen size -->
+  <Viewbox Stretch="Uniform" Opacity="{Binding MiniOpacityValue}">
+  <Border Width="400" Height="150" CornerRadius="16" ClipToBounds="True"
           BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
           Background="{DynamicResource MiniBackgroundBrush}"
           PointerPressed="OnPointerPressed">
@@ -110,4 +112,5 @@
       </Grid>
     </Grid>
   </Border>
+  </Viewbox>
 </Window>

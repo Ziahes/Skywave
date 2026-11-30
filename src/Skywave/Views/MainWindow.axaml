@@ -21,6 +21,8 @@
     <StreamGeometry x:Key="ChevronRightIcon">M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z</StreamGeometry>
     <StreamGeometry x:Key="ShuffleIcon">M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z</StreamGeometry>
     <StreamGeometry x:Key="FullscreenIcon">M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z</StreamGeometry>
+    <StreamGeometry x:Key="PreviousIcon">M6 6h2v12H6zm3.5 6l8.5 6V6z</StreamGeometry>
+    <StreamGeometry x:Key="NextIcon">M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z</StreamGeometry>
     <StreamGeometry x:Key="OpenIcon">M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z</StreamGeometry>
     <StreamGeometry x:Key="CopyIcon">M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z</StreamGeometry>
     <StreamGeometry x:Key="MiniPlayerIcon">M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z</StreamGeometry>
@@ -748,6 +750,10 @@
                             Data="{StaticResource HeartOutline}" IsVisible="{Binding !IsCurrentFavorite}" />
                 </Panel>
               </Button>
+              <Button Classes="icon" Padding="10" Command="{Binding PreviousFavoriteCommand}"
+                      ToolTip.Tip="{Binding Text.PreviousFavorite}">
+                <PathIcon Width="24" Height="24" Foreground="{DynamicResource TextBrush}" Data="{StaticResource PreviousIcon}" />
+              </Button>
               <Button Classes="accent" Width="68" Height="68" CornerRadius="34" Padding="0"
                       HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                       Command="{Binding TogglePlaybackCommand}">
@@ -755,6 +761,10 @@
                   <PathIcon Width="24" Height="24" Data="{StaticResource PlayIcon}" IsVisible="{Binding !IsPlaying}" />
                   <PathIcon Width="20" Height="20" Data="{StaticResource StopIcon}" IsVisible="{Binding IsPlaying}" />
                 </Panel>
+              </Button>
+              <Button Classes="icon" Padding="10" Command="{Binding NextFavoriteCommand}"
+                      ToolTip.Tip="{Binding Text.NextFavorite}">
+                <PathIcon Width="24" Height="24" Foreground="{DynamicResource TextBrush}" Data="{StaticResource NextIcon}" />
               </Button>
               <Button Classes="icon" Padding="10" Command="{Binding OpenMiniPlayerCommand}"
                       ToolTip.Tip="{Binding Text.MiniPlayer}">
@@ -764,6 +774,9 @@
 
             <TextBlock Text="{Binding PlaybackLabel}" Margin="0,14,0,0" IsVisible="{Binding HasPlaybackLabel}"
                        FontSize="12" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" />
+            <!-- Stream quality, such as "320 kbps · MP3" -->
+            <TextBlock Text="{Binding QualityText}" Margin="0,10,0,0" FontSize="12"
+                       Foreground="{DynamicResource FaintBrush}" HorizontalAlignment="Center" />
           </StackPanel>
         </Viewbox>
       </Panel>
@@ -842,15 +855,23 @@
 
         <!-- Play / stop -->
         <StackPanel x:Name="PlayerCenter" Grid.Column="1" Margin="24,0" VerticalAlignment="Center" Spacing="6">
-          <Button Classes="accent" HorizontalAlignment="Center"
-                  Width="48" Height="48" CornerRadius="24" Padding="0"
-                  HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                  Command="{Binding TogglePlaybackCommand}">
-            <Panel>
-              <PathIcon Width="18" Height="18" Data="{StaticResource PlayIcon}" IsVisible="{Binding !IsPlaying}" />
-              <PathIcon Width="15" Height="15" Data="{StaticResource StopIcon}" IsVisible="{Binding IsPlaying}" />
-            </Panel>
-          </Button>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="14">
+            <Button Classes="icon" Command="{Binding PreviousFavoriteCommand}" ToolTip.Tip="{Binding Text.PreviousFavorite}">
+              <PathIcon Width="18" Height="18" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource PreviousIcon}" />
+            </Button>
+            <Button Classes="accent"
+                    Width="48" Height="48" CornerRadius="24" Padding="0"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    Command="{Binding TogglePlaybackCommand}">
+              <Panel>
+                <PathIcon Width="18" Height="18" Data="{StaticResource PlayIcon}" IsVisible="{Binding !IsPlaying}" />
+                <PathIcon Width="15" Height="15" Data="{StaticResource StopIcon}" IsVisible="{Binding IsPlaying}" />
+              </Panel>
+            </Button>
+            <Button Classes="icon" Command="{Binding NextFavoriteCommand}" ToolTip.Tip="{Binding Text.NextFavorite}">
+              <PathIcon Width="18" Height="18" Foreground="{DynamicResource MutedBrush}" Data="{StaticResource NextIcon}" />
+            </Button>
+          </StackPanel>
           <v:Visualizer Width="280" Height="24" BarCount="40" Source="{Binding}" BarBrush="{DynamicResource BarsBrush}" />
         </StackPanel>
 
@@ -958,6 +979,19 @@
                   <TextBlock Classes="section" Text="{Binding Text.SectionTray}" />
                   <TextBlock Classes="muted" Margin="0,0,0,8" Text="{Binding Text.TrayHelp}" />
                   <CheckBox IsChecked="{Binding EditCloseToTray}" Content="{Binding Text.CloseToTray}" />
+
+                  <TextBlock Classes="section" Text="{Binding Text.SectionMiniPlayer}" />
+                  <TextBlock Classes="muted" Margin="0,0,0,8" Text="{Binding Text.MiniPlayerHelp}" TextWrapping="Wrap" />
+                  <CheckBox IsChecked="{Binding EditMiniTopmost}" Content="{Binding Text.MiniTopmost}" />
+                  <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="0,10,0,0">
+                    <TextBlock Text="{Binding Text.MiniSizeLabel}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                    <ComboBox Grid.Column="1" MinWidth="160" ItemsSource="{Binding MiniSizeNames}"
+                              SelectedIndex="{Binding EditMiniSize}" />
+                    <TextBlock Grid.Row="1" Text="{Binding Text.MiniOpacityLabel}" VerticalAlignment="Center" Margin="0,10,16,0" />
+                    <Slider Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" MaxWidth="260" HorizontalAlignment="Left" Width="260"
+                            Minimum="40" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                            Value="{Binding EditMiniOpacity}" />
+                  </Grid>
                 </StackPanel>
               </ScrollViewer>
             </TabItem>

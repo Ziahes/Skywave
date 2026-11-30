@@ -39,13 +39,15 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 - ⌨️ **Atajos de teclado** para reproducir, buscar, favoritas, pestañas y volumen.
 - 🎹 **Teclas multimedia**: reproduce, detén y salta entre favoritas desde el teclado, incluso en segundo plano.
 - 🔔 **Avisos de canción**: una pequeña tarjeta anuncia cada canción nueva mientras Skywave está oculto.
-- 🪟 **Mini reproductor**: una ventana compacta y siempre encima con la emisora, la canción, play y volumen.
+- 🪟 **Mini reproductor**: una ventana compacta con la emisora, la canción, play y volumen, en tres tamaños, con opacidad ajustable y volumen con la rueda del ratón.
+- ⏭️ **Anterior / siguiente**: salta entre tus favoritas desde el reproductor, como en la radio del coche.
+- 📶 **Calidad de la emisora** a la vista en Reproduciendo, por ejemplo "320 kbps · MP3".
 - 🎚️ **Ecualizador de 10 bandas**: mueve cada banda a tu gusto o parte de ajustes como Pop, Rock, Clásica o Graves potentes.
 - 🔈 **Volumen igualado**: todas las emisoras suenan más o menos igual de fuerte, sin tocar el volumen.
 - 💎 **Mejor calidad**: pone la mejor versión de una emisora cuando el catálogo la tiene varias veces.
 - 🩺 **Favoritas que se arreglan solas**: si una favorita deja de funcionar, se cambia por un enlace que funcione de la misma emisora.
 - 🔊 **Control de volumen** que Skywave recuerda entre sesiones.
-- 🌍 **Bilingüe**: interfaz en inglés y español, que se cambia al momento desde Ajustes.
+- 🌍 **Cinco idiomas**: inglés, español, francés, portugués y alemán, que se cambian al momento desde Ajustes.
 - ⚙️ **Panel de ajustes** con secciones General, Sonido, Avisos, Discord, Atajos y Acerca de.
 - 🌙 **Interfaz oscura y limpia**, hecha con Avalonia.
 
@@ -91,7 +93,7 @@ ISCC.exe installer/skywave.iss
 Skywave/
 ├─ src/
 │  └─ Skywave/            App de Avalonia (MVVM)
-│     ├─ Localization/    Textos en inglés y español
+│     ├─ Localization/    Textos de la interfaz en cinco idiomas
 │     ├─ Models/
 │     ├─ Services/        Radio Browser, audio y análisis de frecuencias, reconocimiento de canciones, actualizaciones, Discord y ajustes
 │     ├─ Themes/          Temas de color
@@ -101,7 +103,7 @@ Skywave/
 └─ installer/             Script del instalador de Windows (Inno Setup)
 ```
 
-- **Añadir o corregir textos**: edita `src/Skywave/Localization/UiText.cs` (el mismo texto en los dos idiomas).
+- **Añadir o corregir textos**: edita `src/Skywave/Localization/UiText.cs` (el mismo texto en cada idioma).
 
 ## 💾 Dónde se guardan los datos
 
