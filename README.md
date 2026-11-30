@@ -34,6 +34,8 @@ so you can find a station by name, country or genre and start listening in secon
 - 🔎 **Station search** by name, with country and genre dropdowns you can also type into.
 - 🔥 **Popular stations on launch**, so there is always something to listen to.
 - ❤️ **Favorites**: save your stations with a heart and keep them one click away.
+- ➕ **Your own stations**: add any station with its stream link, even if it is not in the catalog.
+- 👋 **Welcome screen**: on first launch, pick your country and favorite genres and Discover fills up with stations for you.
 - 🕘 **Recent stations**: your listening history, ready to play again.
 - ⏯️ **Pick up where you left off**: your last station is waiting when you open Skywave.
 - 🖼️ **Station logos** in the list and in the player, looked up in the best quality available.
@@ -54,6 +56,13 @@ so you can find a station by name, country or genre and start listening in secon
 - 🌍 **Five languages**: English, Spanish, French, Portuguese and German, switchable instantly from Settings.
 - ⚙️ **Settings panel** with General, Sound, Notices, Discord, Shortcuts and About sections.
 - 🌙 **Clean dark interface**, built with Avalonia.
+
+## 📱 On your phone
+
+Skywave also has a web version for mobile: **[ziahes.github.io/Skywave](https://ziahes.github.io/Skywave/)**.
+Open it in your phone's browser and add it to your home screen to use it like an app.
+It has search, Discover, favorites, recent stations and themes; song recognition, the equalizer and
+the other desktop-only features stay in the Windows app.
 
 ## 📥 Download
 
@@ -104,7 +113,8 @@ Skywave/
 │     ├─ ViewModels/
 │     ├─ Views/           Main window, mini player, song notice and visualizer
 │     └─ Assets/
-└─ installer/             Windows installer script (Inno Setup)
+├─ installer/             Windows installer script (Inno Setup)
+└─ web/                   Mobile web version (PWA)
 ```
 
 - **Adding or fixing texts**: edit `src/Skywave/Localization/UiText.cs` (the same text in every language).

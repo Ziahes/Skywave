@@ -25,6 +25,10 @@ public sealed class Station : ObservableObject
     /// <summary>1 when Radio Browser's last check found the stream working.</summary>
     [JsonPropertyName("lastcheckok")] public int LastCheckOk { get; set; } = 1;
 
+    /// <summary>Added by hand from a link, so it isn't in the Radio Browser catalog.</summary>
+    [JsonIgnore]
+    public bool IsCustom => StationUuid.StartsWith("custom-", StringComparison.Ordinal);
+
     [JsonIgnore]
     public bool IsFavorite
     {

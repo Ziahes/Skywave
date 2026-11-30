@@ -63,6 +63,20 @@ public sealed class UiText
     public required string EqualizerReset { get; init; }
     public required string SectionVolumeLeveling { get; init; }
     public required string SectionQuality { get; init; }
+    public required string AddStation { get; init; }
+    public required string AddStationTitle { get; init; }
+    public required string AddStationHelp { get; init; }
+    public required string AddStationName { get; init; }
+    public required string AddStationLink { get; init; }
+    public required string AddStationWebsite { get; init; }
+    public required string AddStationNeedName { get; init; }
+    public required string AddStationBadLink { get; init; }
+    public required string WelcomeTitle { get; init; }
+    public required string WelcomeSubtitle { get; init; }
+    public required string WelcomeCountry { get; init; }
+    public required string WelcomeGenres { get; init; }
+    public required string WelcomeStart { get; init; }
+    public required string WelcomeSkip { get; init; }
     public required string SectionMiniPlayer { get; init; }
     public required string MiniPlayerHelp { get; init; }
     public required string MiniTopmost { get; init; }
@@ -155,6 +169,20 @@ public sealed class UiText
     public static UiText English { get; } = new()
     {
         Code = "en",
+        AddStation = "Add station",
+        AddStationTitle = "Add a station",
+        AddStationHelp = "Paste the link of any station, even one that isn't in the catalog. It's saved in your favorites.",
+        AddStationName = "Name",
+        AddStationLink = "Stream link",
+        AddStationWebsite = "Website (optional, for the logo)",
+        AddStationNeedName = "Give the station a name.",
+        AddStationBadLink = "That doesn't look like a valid link. It should start with http:// or https://.",
+        WelcomeTitle = "Welcome to Skywave",
+        WelcomeSubtitle = "Tell us what you like and we'll pick stations for you. You can change it all later.",
+        WelcomeCountry = "Your country",
+        WelcomeGenres = "Genres you like",
+        WelcomeStart = "Let's go",
+        WelcomeSkip = "Skip",
         SearchNameHint = "Station name",
         AnyCountry = "All countries",
         AnyGenre = "All genres",
@@ -301,6 +329,20 @@ public sealed class UiText
     public static UiText Spanish { get; } = new()
     {
         Code = "es",
+        AddStation = "Añadir emisora",
+        AddStationTitle = "Añadir una emisora",
+        AddStationHelp = "Pega el enlace de cualquier emisora, aunque no esté en el catálogo. Se guarda en tus favoritas.",
+        AddStationName = "Nombre",
+        AddStationLink = "Enlace de la emisión",
+        AddStationWebsite = "Web (opcional, para el logo)",
+        AddStationNeedName = "Ponle un nombre a la emisora.",
+        AddStationBadLink = "Eso no parece un enlace válido. Tiene que empezar por http:// o https://.",
+        WelcomeTitle = "Te damos la bienvenida a Skywave",
+        WelcomeSubtitle = "Cuéntanos qué te gusta y elegiremos emisoras para ti. Puedes cambiarlo todo después.",
+        WelcomeCountry = "Tu país",
+        WelcomeGenres = "Géneros que te gustan",
+        WelcomeStart = "Empezar",
+        WelcomeSkip = "Saltar",
         SearchNameHint = "Nombre de la emisora",
         AnyCountry = "Todos los países",
         AnyGenre = "Todos los géneros",
@@ -447,6 +489,20 @@ public sealed class UiText
     public static UiText French { get; } = new()
     {
         Code = "fr",
+        AddStation = "Ajouter une station",
+        AddStationTitle = "Ajouter une station",
+        AddStationHelp = "Collez le lien de n'importe quelle station, même si elle n'est pas dans le catalogue. Elle est enregistrée dans vos favoris.",
+        AddStationName = "Nom",
+        AddStationLink = "Lien du flux",
+        AddStationWebsite = "Site web (facultatif, pour le logo)",
+        AddStationNeedName = "Donnez un nom à la station.",
+        AddStationBadLink = "Ce lien ne semble pas valide. Il doit commencer par http:// ou https://.",
+        WelcomeTitle = "Bienvenue dans Skywave",
+        WelcomeSubtitle = "Dites-nous ce que vous aimez et nous choisirons des stations pour vous. Vous pourrez tout changer plus tard.",
+        WelcomeCountry = "Votre pays",
+        WelcomeGenres = "Genres que vous aimez",
+        WelcomeStart = "C'est parti",
+        WelcomeSkip = "Passer",
         SearchNameHint = "Nom de la station",
         AnyCountry = "Tous les pays",
         AnyGenre = "Tous les genres",
@@ -591,6 +647,20 @@ public sealed class UiText
     public static UiText Portuguese { get; } = new()
     {
         Code = "pt",
+        AddStation = "Adicionar estação",
+        AddStationTitle = "Adicionar uma estação",
+        AddStationHelp = "Cole o link de qualquer estação, mesmo que não esteja no catálogo. Ela fica salva nas suas favoritas.",
+        AddStationName = "Nome",
+        AddStationLink = "Link da transmissão",
+        AddStationWebsite = "Site (opcional, para o logo)",
+        AddStationNeedName = "Dê um nome à estação.",
+        AddStationBadLink = "Isso não parece um link válido. Ele deve começar com http:// ou https://.",
+        WelcomeTitle = "Boas-vindas ao Skywave",
+        WelcomeSubtitle = "Conte o que você gosta e vamos escolher estações para você. Dá para mudar tudo depois.",
+        WelcomeCountry = "Seu país",
+        WelcomeGenres = "Gêneros que você curte",
+        WelcomeStart = "Começar",
+        WelcomeSkip = "Pular",
         SearchNameHint = "Nome da estação",
         AnyCountry = "Todos os países",
         AnyGenre = "Todos os gêneros",
@@ -735,6 +805,20 @@ public sealed class UiText
     public static UiText German { get; } = new()
     {
         Code = "de",
+        AddStation = "Sender hinzufügen",
+        AddStationTitle = "Einen Sender hinzufügen",
+        AddStationHelp = "Füge den Link eines beliebigen Senders ein, auch wenn er nicht im Katalog ist. Er wird in deinen Favoriten gespeichert.",
+        AddStationName = "Name",
+        AddStationLink = "Stream-Link",
+        AddStationWebsite = "Website (optional, für das Logo)",
+        AddStationNeedName = "Gib dem Sender einen Namen.",
+        AddStationBadLink = "Das sieht nicht wie ein gültiger Link aus. Er muss mit http:// oder https:// beginnen.",
+        WelcomeTitle = "Willkommen bei Skywave",
+        WelcomeSubtitle = "Sag uns, was dir gefällt, und wir wählen Sender für dich aus. Du kannst alles später ändern.",
+        WelcomeCountry = "Dein Land",
+        WelcomeGenres = "Genres, die du magst",
+        WelcomeStart = "Los geht's",
+        WelcomeSkip = "Überspringen",
         SearchNameHint = "Sendername",
         AnyCountry = "Alle Länder",
         AnyGenre = "Alle Genres",

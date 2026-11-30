@@ -337,6 +337,10 @@
                   Command="{Binding ClearHistoryCommand}"
                   IsVisible="{Binding ShowClearHistory}" />
           <Button Grid.Column="1" VerticalAlignment="Bottom" CornerRadius="16"
+                  Content="{Binding Text.AddStation}"
+                  Command="{Binding OpenAddStationCommand}"
+                  IsVisible="{Binding IsFavoritesTab}" />
+          <Button Grid.Column="1" VerticalAlignment="Bottom" CornerRadius="16"
                   Content="{Binding Text.DiscoverRefresh}"
                   Command="{Binding LoadDiscoverCommand}"
                   IsVisible="{Binding IsDiscoverTab}" />
@@ -888,6 +892,77 @@
     </Border>
 
     <!-- ═══════════════════ Settings (overlay) ═══════════════════ -->
+    <!-- Add a station by hand -->
+    <Border Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#B3000000" ZIndex="15" IsVisible="{Binding IsAddingStation}">
+      <Border Width="520" Padding="28,24" CornerRadius="14"
+              Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding Text.AddStationTitle}" FontSize="22" FontWeight="Bold" />
+          <TextBlock Classes="muted" Text="{Binding Text.AddStationHelp}" TextWrapping="Wrap" Margin="0,0,0,6" />
+          <TextBlock Text="{Binding Text.AddStationName}" FontWeight="SemiBold" />
+          <TextBox Text="{Binding NewStationName}" />
+          <TextBlock Text="{Binding Text.AddStationLink}" FontWeight="SemiBold" />
+          <TextBox Text="{Binding NewStationUrl}" Watermark="https://…" />
+          <TextBlock Text="{Binding Text.AddStationWebsite}" FontWeight="SemiBold" />
+          <TextBox Text="{Binding NewStationWebsite}" Watermark="https://…" />
+          <TextBlock Text="{Binding NewStationError}" IsVisible="{Binding NewStationError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                     Foreground="#FF6B6B" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,8,0,0">
+            <Button Content="{Binding Text.Cancel}" Command="{Binding CancelAddStationCommand}" Padding="18,8" />
+            <Button Classes="accent" Content="{Binding Text.Save}" Command="{Binding SaveNewStationCommand}" Padding="22,8" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- Welcome screen, shown on the very first start -->
+    <Border Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#CC000000" ZIndex="20" IsVisible="{Binding IsOnboarding}">
+      <Border Width="600" Padding="36,32" CornerRadius="16"
+              Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="16">
+          <Image Source="/Assets/skywave-128.png" Width="72" Height="72" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding Text.WelcomeTitle}" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" />
+          <TextBlock Classes="muted" Text="{Binding Text.WelcomeSubtitle}" TextWrapping="Wrap" TextAlignment="Center" />
+
+          <Grid ColumnDefinitions="*,16,*" Margin="0,8,0,0">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding Text.Language}" FontWeight="SemiBold" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding LanguageNames}" SelectedIndex="{Binding LanguageIndex}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="6">
+              <TextBlock Text="{Binding Text.WelcomeCountry}" FontWeight="SemiBold" />
+              <v:FilterPicker ItemsSource="{Binding Countries}" SelectedItem="{Binding OnboardingCountry}"
+                              SearchHint="{Binding Text.CountrySearchHint}" />
+            </StackPanel>
+          </Grid>
+
+          <TextBlock Text="{Binding Text.WelcomeGenres}" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding GenreChoices}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="m:GenreChoice">
+                <ToggleButton Content="{Binding Label}" IsChecked="{Binding IsSelected}"
+                              CornerRadius="16" Padding="14,6" Margin="0,0,8,8" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,8,0,0">
+            <Button Grid.Column="1" Content="{Binding Text.WelcomeSkip}" Command="{Binding SkipOnboardingCommand}"
+                    Padding="18,8" Margin="0,0,10,0" />
+            <Button Grid.Column="2" Classes="accent" Content="{Binding Text.WelcomeStart}"
+                    Command="{Binding FinishOnboardingCommand}" Padding="22,8" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+
     <Border x:Name="SettingsOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#B3000000" IsVisible="{Binding IsSettingsOpen}">
       <Border x:Name="SettingsPanel" Width="720" Margin="0,40"
               Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1" CornerRadius="14"

@@ -33,11 +33,20 @@
     executable, LibVLCSharp cannot find it and Skywave closes on launch. Only the 64-bit engine is
     shipped, without the .lib files meant for developers.
   -->
+  <PropertyGroup>
+    <_SkywaveVlcSkipPattern>(?i)^libvlc[\\/].*plugins[\\/](video_output|video_filter|video_chroma|video_splitter|visualization|d3d9|d3d11|spu|text_renderer|stream_out|access_output|mux|services_discovery|gui|control|meta_engine)[\\/]|^libvlc[\\/].*plugins[\\/]codec[\\/]lib(vpx|aom|dav1d|x264|x26410b|x265|libass|zvbi|schroedinger|theora|sdl_image|jpeg|png|svgdec|subsdec|subsusf|ttml|scte18|scte27|cc|telx|dvbsub|kate|substx3g|webvtt|textst|spudec|cvdsub|svcdsub|libmpeg2|rawvideo|qsv|d3d11va|dxva2|xwd|oggspots|stl|aribsub|cdg|daala)_plugin\.dll$|^libvlc[\\/].*plugins[\\/]access[\\/](libaccess_srt|libdcp|liblibbluray|libdtv|libdshow|libscreen|libvcd|libdvdnav|libdvdread|libvdr)_plugin\.dll$|^libvlc[\\/].*plugins[\\/]demux[\\/]libgme_plugin\.dll$|\.jar$|^libvlc[\\/].*lua[\\/](http|extensions|intf|sd)[\\/]</_SkywaveVlcSkipPattern>
+  </PropertyGroup>
+
   <Target Name="PrepareLibVlcForPublish" AfterTargets="ComputeResolvedFilesToPublishList">
     <ItemGroup>
       <_SkywaveUnneededVlcFile Include="@(ResolvedFileToPublish)"
                                Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('libvlc')) And ($([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('win-x86')) Or $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').EndsWith('.lib')))" />
       <ResolvedFileToPublish Remove="@(_SkywaveUnneededVlcFile)" />
+
+      <!-- Skywave only plays audio: drop LibVLC's video, subtitle, output and disc modules. -->
+      <_SkywaveVideoVlcFile Include="@(ResolvedFileToPublish)"
+                            Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ResolvedFileToPublish.RelativePath)', '$(_SkywaveVlcSkipPattern)'))" />
+      <ResolvedFileToPublish Remove="@(_SkywaveVideoVlcFile)" />
 
       <ResolvedFileToPublish Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('libvlc'))">
         <ExcludeFromSingleFile>true</ExcludeFromSingleFile>

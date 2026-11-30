@@ -167,6 +167,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         _player.Volume = (int)Math.Round(Volume);
 
         LoadLibrary();
+
+        // Welcome screen: only for a real first start, not for people updating with a library already.
+        _onboardingDone = settings.OnboardingDone || Favorites.Count > 0 || Recent.Count > 0;
+        _preferredCountry = settings.PreferredCountry;
+        _preferredGenres = settings.PreferredGenres ?? [];
+        IsOnboarding = !_onboardingDone;
+        GenreChoices = WelcomeGenres.Select(g => new GenreChoice(g)).ToList();
+
         var savedStations = Favorites.Concat(Recent).ToList();
         if (CurrentStation is not null)
             savedStations.Add(CurrentStation);
@@ -266,6 +274,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
 
     public bool IsDiscoverTab => SelectedTab == DiscoverTab;
 
+    public bool IsFavoritesTab => SelectedTab == FavoritesTab;
+
     public bool ShowPageHeader => SelectedTab != NowPlayingTab;
 
     public bool HasToast => !string.IsNullOrEmpty(Toast);
@@ -327,6 +337,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         OnPropertyChanged(nameof(IsSongsTab));
         OnPropertyChanged(nameof(IsNowPlayingTab));
         OnPropertyChanged(nameof(IsDiscoverTab));
+        OnPropertyChanged(nameof(IsFavoritesTab));
         if (value == DiscoverTab && DiscoverSections.Count == 0 && !IsDiscoverLoading)
             LoadDiscoverCommand.Execute(null);
         OnPropertyChanged(nameof(ShowPageHeader));
@@ -697,6 +708,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         Volume = Volume,
         Language = Text.Code,
         CloseToTray = CloseToTray,
+        OnboardingDone = _onboardingDone,
+        PreferredCountry = _preferredCountry,
+        PreferredGenres = _preferredGenres,
         MiniPlayerTopmost = MiniTopmost,
         MiniPlayerSize = MiniSize,
         MiniPlayerOpacity = MiniOpacity,
@@ -1027,7 +1041,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
             _isReconnecting = false;
 
             // A favorite that keeps failing may have moved to a new link.
-            if (CurrentStation is { IsFavorite: true } station)
+            if (CurrentStation is { IsFavorite: true, IsCustom: false } station)
                 _ = RepairAndPlayAsync(station);
             return;
         }
@@ -1326,7 +1340,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         CurrentStation = station;
         _ = PlayBestVersionAsync(station);
         RestartRecognition();
-        _ = _client.RegisterClickAsync(station.StationUuid);
+        if (!station.IsCustom)
+            _ = _client.RegisterClickAsync(station.StationUuid);
 
         AddToRecent(station);
         SaveLibrary();
@@ -1428,7 +1443,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
 
     private async Task<Station?> FindBetterVersionAsync(Station station)
     {
-        if (string.IsNullOrWhiteSpace(station.Name))
+        if (string.IsNullOrWhiteSpace(station.Name) || station.IsCustom)
             return null;
 
         if (_betterVersions.TryGetValue(station.StationUuid, out var known))
@@ -1521,7 +1536,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
                 .ToDictionary(g => g.Key, g => g.First());
 
             var repaired = new List<string>();
-            foreach (var favorite in Favorites.ToList())
+            // Stations added by hand aren't in the catalog: leave them alone.
+            foreach (var favorite in Favorites.Where(f => !f.IsCustom).ToList())
             {
                 if (current.TryGetValue(favorite.StationUuid, out var entry) && entry.LastCheckOk == 1)
                 {
@@ -1607,6 +1623,99 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         }
     }
 
+    // ── Stations added by hand ─────────────────────────────────────────────
+
+    [ObservableProperty] private bool _isAddingStation;
+    [ObservableProperty] private string _newStationName = "";
+    [ObservableProperty] private string _newStationUrl = "";
+    [ObservableProperty] private string _newStationWebsite = "";
+    [ObservableProperty] private string? _newStationError;
+
+    [RelayCommand]
+    private void OpenAddStation()
+    {
+        NewStationName = NewStationUrl = NewStationWebsite = "";
+        NewStationError = null;
+        IsAddingStation = true;
+    }
+
+    [RelayCommand]
+    private void CancelAddStation() => IsAddingStation = false;
+
+    /// <summary>Saves the station as a favorite. The website, if given, is where its logo is looked for.</summary>
+    [RelayCommand]
+    private void SaveNewStation()
+    {
+        var name = NewStationName.Trim();
+        var url = NewStationUrl.Trim();
+        var website = NewStationWebsite.Trim();
+
+        if (name.Length == 0)
+        {
+            NewStationError = Text.AddStationNeedName;
+            return;
+        }
+
+        if (!IsWebLink(url) || (website.Length > 0 && !IsWebLink(website)))
+        {
+            NewStationError = Text.AddStationBadLink;
+            return;
+        }
+
+        var station = new Station
+        {
+            StationUuid = "custom-" + Guid.NewGuid().ToString("N"),
+            Name = name,
+            Url = url,
+            UrlResolved = url,
+            Homepage = website,
+        };
+
+        IsAddingStation = false;
+        ToggleFavorite(station);
+        LogoLoader.LoadFor([station]);
+        StartPlayback(station);
+    }
+
+    private static bool IsWebLink(string text) =>
+        Uri.TryCreate(text, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
+    // ── Welcome screen ─────────────────────────────────────────────────────
+
+    private static readonly string[] WelcomeGenres =
+    [
+        "pop", "rock", "jazz", "classical", "electronic", "hip hop", "latin", "dance",
+        "chillout", "lounge", "indie", "metal", "reggaeton", "80s", "country", "news",
+    ];
+
+    private bool _onboardingDone;
+    private string? _preferredCountry;
+    private List<string> _preferredGenres = [];
+
+    [ObservableProperty] private bool _isOnboarding;
+    [ObservableProperty] private FilterOption? _onboardingCountry;
+    public IReadOnlyList<GenreChoice> GenreChoices { get; private set; } = [];
+
+    [RelayCommand]
+    private void FinishOnboarding()
+    {
+        _preferredCountry = OnboardingCountry is { IsAny: false } country ? country.Value : null;
+        _preferredGenres = GenreChoices.Where(g => g.IsSelected).Select(g => g.Tag).ToList();
+        CloseOnboarding();
+        SelectedTab = DiscoverTab;
+    }
+
+    [RelayCommand]
+    private void SkipOnboarding() => CloseOnboarding();
+
+    private void CloseOnboarding()
+    {
+        _onboardingDone = true;
+        IsOnboarding = false;
+        DiscoverSections.Clear(); // rebuilt with the new picks
+        SaveSettingsToDisk();
+    }
+
     // ── Discover ───────────────────────────────────────────────────────────
 
     private const int DiscoverRowSize = 20;
@@ -1681,6 +1790,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
                 .GroupBy(t => t)
                 .OrderByDescending(g => g.Count())
                 .Select(g => g.Key)
+                .Concat(_preferredGenres) // the welcome screen's picks fill in while the library is small
+                .Distinct()
                 .Take(DiscoverGenreRows)
                 .ToList();
 
@@ -1689,7 +1800,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
                 .GroupBy(s => s.CountryCode.ToUpperInvariant())
                 .OrderByDescending(g => g.Count())
                 .Select(g => g.Key)
-                .FirstOrDefault() ?? SystemCountry();
+                .FirstOrDefault() ?? _preferredCountry ?? SystemCountry();
 
             var sections = genres.Select(g => new DiscoverSection(DiscoverKind.Genre, g)).ToList();
             if (country is not null)

@@ -9,6 +9,27 @@ Todos los cambios importantes de Skywave se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue el [versionado semántico](https://semver.org/lang/es/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-11-30
+
+Skywave llega a la 1.0: un primer arranque más cálido, tus propias emisoras, una versión para el
+móvil y una descarga más ligera.
+
+### Añadido
+
+- **Pantalla de bienvenida** al abrir Skywave por primera vez: elige tu país y los géneros que te
+  gustan, y Descubrir empieza con emisoras para ti. Se puede saltar, y no aparece si ya tienes
+  favoritas o recientes.
+- **Añade tus propias emisoras** desde la pestaña Favoritas con un nombre y su enlace (http o
+  https), para emisoras que no están en el catálogo de Radio Browser.
+- **Versión web para el móvil** en [ziahes.github.io/Skywave](https://ziahes.github.io/Skywave/):
+  búsqueda, Descubrir, favoritas, recientes, temas y cinco idiomas. Se puede añadir a la pantalla de
+  inicio y muestra la emisora en la pantalla de bloqueo.
+
+### Cambiado
+
+- **Descarga más ligera**: ya no se incluyen los módulos de vídeo, subtítulos y discos del motor de
+  audio. La versión portable pasa de 84,3 MB a 60,2 MB.
+
 ## [0.9.0] - 2026-11-30
 
 Skywave habla más idiomas y tiene controles más a mano.
@@ -222,6 +243,7 @@ Primera versión de Skywave.
 - Fijado `Tmds.DBus.Protocol` en 0.21.3 para evitar la vulnerabilidad
   [GHSA-xrw6-gwf8-vvr9](https://github.com/advisories/GHSA-xrw6-gwf8-vvr9) heredada de Avalonia.
 
+[1.0.0]: https://github.com/Ziahes/Skywave/releases/tag/v1.0.0
 [0.9.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Ziahes/Skywave/releases/tag/v0.7.0

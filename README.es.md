@@ -30,6 +30,8 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 - 🔎 **Búsqueda de emisoras** por nombre, con desplegables de país y género en los que también puedes escribir.
 - 🔥 **Emisoras populares al abrir**, para que siempre haya algo que escuchar.
 - ❤️ **Favoritas**: guarda tus emisoras con un corazón y tenlas a un clic.
+- ➕ **Tus propias emisoras**: añade cualquier emisora con su enlace, aunque no esté en el catálogo.
+- 👋 **Pantalla de bienvenida**: la primera vez, elige tu país y tus géneros favoritos y Descubrir se llena de emisoras para ti.
 - 🕘 **Recientes**: tu historial de escucha, listo para volver a sonar.
 - ⏯️ **Sigue donde lo dejaste**: tu última emisora te espera al abrir Skywave.
 - 🖼️ **Logos de las emisoras** en la lista y en el reproductor, buscados en la mejor calidad posible.
@@ -50,6 +52,13 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 - 🌍 **Cinco idiomas**: inglés, español, francés, portugués y alemán, que se cambian al momento desde Ajustes.
 - ⚙️ **Panel de ajustes** con secciones General, Sonido, Avisos, Discord, Atajos y Acerca de.
 - 🌙 **Interfaz oscura y limpia**, hecha con Avalonia.
+
+## 📱 En el móvil
+
+Skywave también tiene una versión web para el móvil: **[ziahes.github.io/Skywave](https://ziahes.github.io/Skywave/)**.
+Ábrela en el navegador del móvil y añádela a la pantalla de inicio para usarla como una app.
+Tiene búsqueda, Descubrir, favoritas, recientes y temas; el reconocimiento de canciones, el ecualizador
+y el resto de funciones de escritorio se quedan en la app de Windows.
 
 ## 📥 Descarga
 
@@ -100,7 +109,8 @@ Skywave/
 │     ├─ ViewModels/
 │     ├─ Views/           Ventana principal, mini reproductor, aviso de canción y visualizador
 │     └─ Assets/
-└─ installer/             Script del instalador de Windows (Inno Setup)
+├─ installer/             Script del instalador de Windows (Inno Setup)
+└─ web/                   Versión web para el móvil (PWA)
 ```
 
 - **Añadir o corregir textos**: edita `src/Skywave/Localization/UiText.cs` (el mismo texto en cada idioma).

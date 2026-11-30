@@ -43,6 +43,13 @@ public sealed class AppSettings
     public string? Theme { get; set; }
 
     /// <summary>Last position of the mini player on screen, in pixels.</summary>
+    /// <summary>True once the welcome screen has been completed or skipped.</summary>
+    public bool OnboardingDone { get; set; }
+
+    /// <summary>Country and genres picked on the welcome screen, used by Discover.</summary>
+    public string? PreferredCountry { get; set; }
+    public List<string>? PreferredGenres { get; set; }
+
     public bool MiniPlayerTopmost { get; set; } = true;
 
     /// <summary>0 small, 1 normal, 2 large.</summary>
