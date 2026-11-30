@@ -1677,6 +1677,59 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, ISpect
         StartPlayback(station);
     }
 
+    // ── Favorites to the phone ─────────────────────────────────────────────
+
+    private const string WebAppUrl = "https://ziahes.github.io/Skywave/";
+
+    [ObservableProperty] private bool _isSendingToPhone;
+    [ObservableProperty] private Bitmap? _phoneQrCode;
+    [ObservableProperty] private string _phoneLink = "";
+    [ObservableProperty] private bool _phoneLinkCopied;
+
+    /// <summary>
+    /// Builds a link to the web version that carries the favorites (catalog ones only) and shows it as a QR code.
+    /// Each station id travels as 16 bytes, so even a long list fits in a code a phone can read.
+    /// </summary>
+    [RelayCommand]
+    private void OpenSendToPhone()
+    {
+        var ids = Favorites.Where(s => !s.IsCustom)
+            .Select(s => s.StationUuid.Replace("-", ""))
+            .Where(h => h.Length == 32 && h.All(Uri.IsHexDigit))
+            .Take(100)
+            .SelectMany(h => Convert.FromHexString(h))
+            .ToArray();
+
+        PhoneLinkCopied = false;
+        PhoneQrCode = null;
+        PhoneLink = "";
+        if (ids.Length > 0)
+        {
+            PhoneLink = WebAppUrl + "#import=" + Convert.ToBase64String(ids).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+            using var data = new QRCoder.QRCodeGenerator().CreateQrCode(PhoneLink, QRCoder.QRCodeGenerator.ECCLevel.L);
+            var pixels = Math.Max(2, 300 / data.ModuleMatrix.Count);
+            var png = new QRCoder.PngByteQRCode(data).GetGraphic(pixels);
+            PhoneQrCode = new Bitmap(new MemoryStream(png));
+        }
+
+        IsSendingToPhone = true;
+    }
+
+    [RelayCommand]
+    private void CloseSendToPhone() => IsSendingToPhone = false;
+
+    [RelayCommand]
+    private async Task CopyPhoneLink()
+    {
+        var window = (Avalonia.Application.Current?.ApplicationLifetime
+            as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+        if (window?.Clipboard is { } clipboard && PhoneLink.Length > 0)
+        {
+            await clipboard.SetTextAsync(PhoneLink);
+            PhoneLinkCopied = true;
+        }
+    }
+
     private static bool IsWebLink(string text) =>
         Uri.TryCreate(text, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 

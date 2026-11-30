@@ -33,7 +33,7 @@ so you can find a station by name, country or genre and start listening in secon
 - 🎮 **Discord**: shows "Listening to Skywave" with the station, song and logo on your Discord profile.
 - 🔎 **Station search** by name, with country and genre dropdowns you can also type into.
 - 🔥 **Popular stations on launch**, so there is always something to listen to.
-- ❤️ **Favorites**: save your stations with a heart and keep them one click away.
+- ❤️ **Favorites**: save your stations with a heart and keep them one click away, and send them to your phone with a QR code.
 - ➕ **Your own stations**: add any station with its stream link, even if it is not in the catalog.
 - 👋 **Welcome screen**: on first launch, pick your country and favorite genres and Discover fills up with stations for you.
 - 🕘 **Recent stations**: your listening history, ready to play again.
@@ -63,6 +63,9 @@ Skywave also has a web version for mobile: **[ziahes.github.io/Skywave](https://
 Open it in your phone's browser and add it to your home screen to use it like an app.
 It has search, Discover, favorites, recent stations and themes; song recognition, the equalizer and
 the other desktop-only features stay in the Windows app.
+
+To take your favorites with you, open **Favorites → Send to phone** in the desktop app and scan the code
+with your phone's camera.
 
 ## 📥 Download
 

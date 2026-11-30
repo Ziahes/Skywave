@@ -336,10 +336,11 @@
                   Content="{Binding Text.ClearHistory}"
                   Command="{Binding ClearHistoryCommand}"
                   IsVisible="{Binding ShowClearHistory}" />
-          <Button Grid.Column="1" VerticalAlignment="Bottom" CornerRadius="16"
-                  Content="{Binding Text.AddStation}"
-                  Command="{Binding OpenAddStationCommand}"
-                  IsVisible="{Binding IsFavoritesTab}" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom"
+                      IsVisible="{Binding IsFavoritesTab}">
+            <Button CornerRadius="16" Content="{Binding Text.ToPhone}" Command="{Binding OpenSendToPhoneCommand}" />
+            <Button CornerRadius="16" Content="{Binding Text.AddStation}" Command="{Binding OpenAddStationCommand}" />
+          </StackPanel>
           <Button Grid.Column="1" VerticalAlignment="Bottom" CornerRadius="16"
                   Content="{Binding Text.DiscoverRefresh}"
                   Command="{Binding LoadDiscoverCommand}"
@@ -911,6 +912,32 @@
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,8,0,0">
             <Button Content="{Binding Text.Cancel}" Command="{Binding CancelAddStationCommand}" Padding="18,8" />
             <Button Classes="accent" Content="{Binding Text.Save}" Command="{Binding SaveNewStationCommand}" Padding="22,8" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+
+    <!-- Favorites to the phone -->
+    <Border Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#B3000000" ZIndex="15" IsVisible="{Binding IsSendingToPhone}">
+      <Border Width="440" Padding="28,24" CornerRadius="14"
+              Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource OutlineBrush}" BorderThickness="1"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding Text.ToPhoneTitle}" FontSize="22" FontWeight="Bold" />
+          <TextBlock Classes="muted" Text="{Binding Text.ToPhoneEmpty}" TextWrapping="Wrap"
+                     IsVisible="{Binding PhoneQrCode, Converter={x:Static ObjectConverters.IsNull}}" />
+          <StackPanel Spacing="10" IsVisible="{Binding PhoneQrCode, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Classes="muted" Text="{Binding Text.ToPhoneHelp}" TextWrapping="Wrap" />
+            <Border Background="White" CornerRadius="10" Padding="10" HorizontalAlignment="Center" Margin="0,6">
+              <Image Source="{Binding PhoneQrCode}" Stretch="None" />
+            </Border>
+            <TextBlock Classes="muted" FontSize="12" Text="{Binding Text.ToPhoneNote}" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,8,0,0">
+            <TextBlock Classes="muted" Text="{Binding Text.LinkCopied}" VerticalAlignment="Center" IsVisible="{Binding PhoneLinkCopied}" />
+            <Button Content="{Binding Text.CopyLink}" Command="{Binding CopyPhoneLinkCommand}" Padding="18,8"
+                    IsVisible="{Binding PhoneQrCode, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Button Classes="accent" Content="{Binding Text.Done}" Command="{Binding CloseSendToPhoneCommand}" Padding="22,8" />
           </StackPanel>
         </StackPanel>
       </Border>

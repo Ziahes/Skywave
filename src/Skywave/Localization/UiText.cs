@@ -64,6 +64,14 @@ public sealed class UiText
     public required string SectionVolumeLeveling { get; init; }
     public required string SectionQuality { get; init; }
     public required string AddStation { get; init; }
+    public required string ToPhone { get; init; }
+    public required string ToPhoneTitle { get; init; }
+    public required string ToPhoneHelp { get; init; }
+    public required string ToPhoneNote { get; init; }
+    public required string ToPhoneEmpty { get; init; }
+    public required string CopyLink { get; init; }
+    public required string LinkCopied { get; init; }
+    public required string Done { get; init; }
     public required string AddStationTitle { get; init; }
     public required string AddStationHelp { get; init; }
     public required string AddStationName { get; init; }
@@ -169,6 +177,14 @@ public sealed class UiText
     public static UiText English { get; } = new()
     {
         Code = "en",
+        ToPhone = "Send to phone",
+        ToPhoneTitle = "Your favorites on your phone",
+        ToPhoneHelp = "Scan this code with your phone's camera. Skywave opens in the browser and adds your favorites.",
+        ToPhoneNote = "Stations you added by hand, and those that only stream over http, can't be played on the web and are left out.",
+        ToPhoneEmpty = "Add some favorites first.",
+        CopyLink = "Copy link",
+        LinkCopied = "Link copied",
+        Done = "Done",
         AddStation = "Add station",
         AddStationTitle = "Add a station",
         AddStationHelp = "Paste the link of any station, even one that isn't in the catalog. It's saved in your favorites.",
@@ -329,6 +345,14 @@ public sealed class UiText
     public static UiText Spanish { get; } = new()
     {
         Code = "es",
+        ToPhone = "Llevar al móvil",
+        ToPhoneTitle = "Tus favoritas en el móvil",
+        ToPhoneHelp = "Escanea este código con la cámara del móvil. Skywave se abrirá en el navegador y añadirá tus favoritas.",
+        ToPhoneNote = "Las emisoras añadidas a mano y las que solo emiten por http no se pueden escuchar en la web y se quedan fuera.",
+        ToPhoneEmpty = "Primero guarda alguna favorita.",
+        CopyLink = "Copiar enlace",
+        LinkCopied = "Enlace copiado",
+        Done = "Hecho",
         AddStation = "Añadir emisora",
         AddStationTitle = "Añadir una emisora",
         AddStationHelp = "Pega el enlace de cualquier emisora, aunque no esté en el catálogo. Se guarda en tus favoritas.",
@@ -489,6 +513,14 @@ public sealed class UiText
     public static UiText French { get; } = new()
     {
         Code = "fr",
+        ToPhone = "Envoyer au mobile",
+        ToPhoneTitle = "Vos favoris sur votre mobile",
+        ToPhoneHelp = "Scannez ce code avec l'appareil photo de votre mobile. Skywave s'ouvre dans le navigateur et ajoute vos favoris.",
+        ToPhoneNote = "Les stations ajoutées à la main et celles qui ne diffusent qu'en http ne peuvent pas être écoutées sur le web et sont laissées de côté.",
+        ToPhoneEmpty = "Ajoutez d'abord quelques favoris.",
+        CopyLink = "Copier le lien",
+        LinkCopied = "Lien copié",
+        Done = "Terminé",
         AddStation = "Ajouter une station",
         AddStationTitle = "Ajouter une station",
         AddStationHelp = "Collez le lien de n'importe quelle station, même si elle n'est pas dans le catalogue. Elle est enregistrée dans vos favoris.",
@@ -647,6 +679,14 @@ public sealed class UiText
     public static UiText Portuguese { get; } = new()
     {
         Code = "pt",
+        ToPhone = "Levar para o celular",
+        ToPhoneTitle = "Suas favoritas no celular",
+        ToPhoneHelp = "Escaneie este código com a câmera do celular. O Skywave abre no navegador e adiciona suas favoritas.",
+        ToPhoneNote = "Estações adicionadas à mão e as que só transmitem por http não tocam na web e ficam de fora.",
+        ToPhoneEmpty = "Primeiro salve alguma favorita.",
+        CopyLink = "Copiar link",
+        LinkCopied = "Link copiado",
+        Done = "Pronto",
         AddStation = "Adicionar estação",
         AddStationTitle = "Adicionar uma estação",
         AddStationHelp = "Cole o link de qualquer estação, mesmo que não esteja no catálogo. Ela fica salva nas suas favoritas.",
@@ -805,6 +845,14 @@ public sealed class UiText
     public static UiText German { get; } = new()
     {
         Code = "de",
+        ToPhone = "Aufs Handy",
+        ToPhoneTitle = "Deine Favoriten aufs Handy",
+        ToPhoneHelp = "Scanne diesen Code mit der Handykamera. Skywave öffnet sich im Browser und fügt deine Favoriten hinzu.",
+        ToPhoneNote = "Von Hand hinzugefügte Sender und solche, die nur über http senden, laufen im Web nicht und werden weggelassen.",
+        ToPhoneEmpty = "Speichere zuerst ein paar Favoriten.",
+        CopyLink = "Link kopieren",
+        LinkCopied = "Link kopiert",
+        Done = "Fertig",
         AddStation = "Sender hinzufügen",
         AddStationTitle = "Einen Sender hinzufügen",
         AddStationHelp = "Füge den Link eines beliebigen Senders ein, auch wenn er nicht im Katalog ist. Er wird in deinen Favoriten gespeichert.",

@@ -29,7 +29,7 @@ así que puedes encontrar una emisora por nombre, país o género y empezar a es
 - 🎮 **Discord**: muestra "Escuchando Skywave" con la emisora, la canción y el logo en tu perfil de Discord.
 - 🔎 **Búsqueda de emisoras** por nombre, con desplegables de país y género en los que también puedes escribir.
 - 🔥 **Emisoras populares al abrir**, para que siempre haya algo que escuchar.
-- ❤️ **Favoritas**: guarda tus emisoras con un corazón y tenlas a un clic.
+- ❤️ **Favoritas**: guarda tus emisoras con un corazón, tenlas a un clic y pásalas al móvil con un código QR.
 - ➕ **Tus propias emisoras**: añade cualquier emisora con su enlace, aunque no esté en el catálogo.
 - 👋 **Pantalla de bienvenida**: la primera vez, elige tu país y tus géneros favoritos y Descubrir se llena de emisoras para ti.
 - 🕘 **Recientes**: tu historial de escucha, listo para volver a sonar.
@@ -59,6 +59,9 @@ Skywave también tiene una versión web para el móvil: **[ziahes.github.io/Skyw
 Ábrela en el navegador del móvil y añádela a la pantalla de inicio para usarla como una app.
 Tiene búsqueda, Descubrir, favoritas, recientes y temas; el reconocimiento de canciones, el ecualizador
 y el resto de funciones de escritorio se quedan en la app de Windows.
+
+Para llevarte tus favoritas, abre **Favoritas → Llevar al móvil** en la app de escritorio y escanea el código
+con la cámara del móvil.
 
 ## 📥 Descarga
 
