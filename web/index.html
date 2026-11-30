@@ -32,10 +32,8 @@
       <h1 data-t="search"></h1>
       <form id="searchForm" class="search">
         <input id="qName" type="search" autocomplete="off">
-        <input id="qCountry" list="countryList" autocomplete="off">
-        <input id="qTag" list="tagList" autocomplete="off">
-        <datalist id="countryList"></datalist>
-        <datalist id="tagList"></datalist>
+        <select id="qCountry"></select>
+        <select id="qTag"></select>
         <button class="accent" data-t="searchButton"></button>
       </form>
       <p class="status" id="searchStatus"></p>
@@ -79,7 +77,8 @@
       <div class="logo xl" id="nowLogo"></div>
       <h2 id="nowName"></h2>
       <p class="sub" id="nowInfo"></p>
-      <p class="sub" id="nowState"></p>
+      <div class="chips" id="nowTags"></div>
+      <p class="state" id="nowState"></p>
       <div class="controls">
         <button class="icon-btn" id="nowFav" aria-label="Favorite"></button>
         <button class="icon-btn" id="nowPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>

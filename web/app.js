@@ -167,28 +167,31 @@ function renderLibrary() {
 }
 
 // ── Search ─────────────────────────────────────────────────────────────
-const countryCodes = new Map();
+// Country and genre dropdowns, in alphabetical order. Picking one searches straight away.
+let filterData = null;
 async function loadFilters() {
   try {
-    const [countries, tags] = await Promise.all([
+    filterData ??= await Promise.all([
       api('/json/countries?order=stationcount&reverse=true&hidebroken=true'),
-      api('/json/tags?order=stationcount&reverse=true&hidebroken=true&limit=300'),
+      api('/json/tags?order=stationcount&reverse=true&hidebroken=true&limit=200'),
     ]);
-    countryCodes.clear();
-    $('countryList').innerHTML = countries.filter(c => c.iso_3166_1 && c.stationcount > 0).map(c => {
-      const name = regionName(c.iso_3166_1);
-      countryCodes.set(name.toLowerCase(), c.iso_3166_1);
-      return `<option value="${esc(name)}">`;
-    }).join('');
-    $('tagList').innerHTML = tags.map(t => `<option value="${esc(t.name)}">`).join('');
-  } catch { /* the inputs still work as plain text */ }
+  } catch { filterData = null; }
+  const [countries, tags] = filterData || [[], []];
+  const fill = (el, first, items) => {
+    const keep = el.value;
+    el.innerHTML = `<option value="">${esc(first)}</option>` + items.sort((a, b) => a[1].localeCompare(b[1], lang))
+      .map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
+    el.value = keep;
+  };
+  fill($('qCountry'), T().country, countries.filter(c => c.iso_3166_1 && c.stationcount > 0).map(c => [c.iso_3166_1, regionName(c.iso_3166_1)]));
+  fill($('qTag'), T().genre, tags.filter(t => t.name.length < 25).map(t => [t.name, cap(t.name)]));
 }
 
 async function search() {
-  const name = $('qName').value.trim(), country = $('qCountry').value.trim(), tag = $('qTag').value.trim().toLowerCase();
+  const name = $('qName').value.trim(), country = $('qCountry').value, tag = $('qTag').value;
   const q = new URLSearchParams({ order: 'clickcount', limit: '60' });
   if (name) q.set('name', name);
-  if (country) q.set('countrycode', countryCodes.get(country.toLowerCase()) || country);
+  if (country) q.set('countrycode', country);
   if (tag) { q.set('tag', tag); q.set('tagExact', 'true'); }
   $('searchStatus').textContent = T().searching;
   $('searchResults').innerHTML = '';
@@ -290,18 +293,20 @@ function updatePlayer() {
   if (!current) return;
   const playIcon = state === 'live' || state === 'connecting' ? ICONS.stop : ICONS.play;
   $('miniName').textContent = $('nowName').textContent = current.name;
-  $('miniState').textContent = $('nowState').textContent = T()[state];
+  $('miniState').innerHTML = $('nowState').innerHTML = (state === 'live' ? '<span class="eq"><i></i><i></i><i></i></span>' : '') + esc(T()[state]);
   $('miniPlay').innerHTML = $('nowPlay').innerHTML = playIcon;
-  $('nowInfo').textContent = [describe(current), current.bitrate ? `${current.bitrate} kbps` : '', current.codec].filter(Boolean).join(' · ');
+  $('nowInfo').textContent = [current.country, current.bitrate ? `${current.bitrate} kbps` : '', current.codec].filter(Boolean).join(' · ');
   $('nowFav').innerHTML = ICONS.heart;
   $('nowFav').classList.toggle('fav-on', isFav(current));
   $('nowSite').hidden = !current.homepage;
   $('nowSite').href = current.homepage || '#';
-  $('nowLogo').classList.toggle('pulse', state === 'live');
+  $('now').classList.toggle('live', state === 'live');
   if ($('miniLogo').dataset.id !== current.id) {
     $('miniLogo').dataset.id = current.id;
     logo($('miniLogo'), current);
     logo($('nowLogo'), current);
+    $('nowTags').innerHTML = current.tags.split(',').map(t => t.trim()).filter(t => t && t.length < 25).slice(0, 4)
+      .map(t => `<span>${esc(cap(t))}</span>`).join('');
     $('nowBg').style.backgroundImage = current.favicon.startsWith('https://') ? `url("${current.favicon.replace(/"/g, '%22')}")` : 'none';
   }
   document.querySelectorAll('.row').forEach(r => r.classList.toggle('playing', r.dataset.id === current.id));
@@ -323,8 +328,6 @@ function applyLanguage(code) {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = T()[el.dataset.t]);
   $('qName').placeholder = T().name;
-  $('qCountry').placeholder = T().country;
-  $('qTag').placeholder = T().genre;
   updatePlayer();
 }
 
@@ -340,10 +343,27 @@ function buildSettings() {
 // ── Start ──────────────────────────────────────────────────────────────
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.page));
 $('searchForm').onsubmit = e => { e.preventDefault(); search(); };
+$('qCountry').onchange = $('qTag').onchange = search;
 $('mini').onclick = e => { if (!e.target.closest('#miniPlay')) $('now').hidden = false; };
 $('miniPlay').onclick = toggle;
 $('nowPlay').onclick = toggle;
 $('nowPrev').onclick = () => skip(-1);
+// Swiping the mini player or the big logo sideways skips between favorites.
+function swipe(el, onSwipe) {
+  let x = 0, y = 0;
+  el.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) onSwipe(dx < 0 ? 1 : -1);
+  });
+}
+const slide = dir => {
+  if (!favorites.length) return;
+  skip(dir);
+  ['nowLogo', 'miniLogo'].forEach(id => { const el = $(id); el.classList.remove('in-l', 'in-r'); void el.offsetWidth; el.classList.add(dir > 0 ? 'in-r' : 'in-l'); });
+};
+swipe($('mini'), slide);
+swipe($('nowLogo'), slide);
 $('nowNext').onclick = () => skip(1);
 $('nowFav').onclick = () => current && toggleFav(current);
 $('closeNow').onclick = () => $('now').hidden = true;
