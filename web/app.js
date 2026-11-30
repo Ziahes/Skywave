@@ -4,7 +4,7 @@
 
 // ── Texts ───────────────────────────────────────────────────────────────
 const TEXTS = {
-  en: { discover: 'Discover', discoverSub: 'Stations picked for you', search: 'Search', favorites: 'Favorites', recent: 'Recent',
+  en: { imported: n => `${n} favorites added from your computer.`, importSkipped: n => `${n} couldn't be added because they only stream over http.`, discover: 'Discover', discoverSub: 'Stations picked for you', search: 'Search', favorites: 'Favorites', recent: 'Recent',
     searchButton: 'Search', name: 'Station name', country: 'Country', genre: 'Genre', searching: 'Searching…', none: 'No stations found.',
     found: n => `${n} stations found.`, error: "Couldn't reach the station catalog. Check your connection.",
     favEmpty: 'Tap the heart next to a station to save it here.', recentEmpty: 'The stations you listen to will appear here.',
@@ -13,7 +13,7 @@ const TEXTS = {
     settings: 'Settings', language: 'Language', theme: 'Theme', desktopTitle: 'Skywave for Windows',
     desktopText: 'The desktop app adds song recognition with album covers, an equalizer, even volume, visualizers and much more.',
     desktopButton: 'Download for Windows', credits: 'Stations from Radio Browser · Free and open source' },
-  es: { discover: 'Descubrir', discoverSub: 'Emisoras elegidas para ti', search: 'Buscar', favorites: 'Favoritas', recent: 'Recientes',
+  es: { imported: n => `${n} favoritas añadidas desde tu ordenador.`, importSkipped: n => `${n} no se han podido añadir porque solo emiten por http.`, discover: 'Descubrir', discoverSub: 'Emisoras elegidas para ti', search: 'Buscar', favorites: 'Favoritas', recent: 'Recientes',
     searchButton: 'Buscar', name: 'Nombre de la emisora', country: 'País', genre: 'Género', searching: 'Buscando…', none: 'No se han encontrado emisoras.',
     found: n => `${n} emisoras encontradas.`, error: 'No se ha podido conectar con el catálogo de emisoras. Revisa tu conexión.',
     favEmpty: 'Toca el corazón de una emisora para guardarla aquí.', recentEmpty: 'Aquí aparecerán las emisoras que escuches.',
@@ -22,7 +22,7 @@ const TEXTS = {
     settings: 'Ajustes', language: 'Idioma', theme: 'Tema', desktopTitle: 'Skywave para Windows',
     desktopText: 'La app de escritorio añade reconocimiento de canciones con portadas, ecualizador, volumen igualado, visualizadores y mucho más.',
     desktopButton: 'Descargar para Windows', credits: 'Emisoras de Radio Browser · Libre y de código abierto' },
-  fr: { discover: 'Découvrir', discoverSub: 'Des stations choisies pour vous', search: 'Rechercher', favorites: 'Favoris', recent: 'Récents',
+  fr: { imported: n => `${n} favoris ajoutés depuis votre ordinateur.`, importSkipped: n => `${n} n'ont pas pu être ajoutés car ils ne diffusent qu'en http.`, discover: 'Découvrir', discoverSub: 'Des stations choisies pour vous', search: 'Rechercher', favorites: 'Favoris', recent: 'Récents',
     searchButton: 'Rechercher', name: 'Nom de la station', country: 'Pays', genre: 'Genre', searching: 'Recherche…', none: 'Aucune station trouvée.',
     found: n => `${n} stations trouvées.`, error: 'Impossible de joindre le catalogue de stations. Vérifiez votre connexion.',
     favEmpty: "Touchez le cœur d'une station pour l'enregistrer ici.", recentEmpty: 'Les stations que vous écoutez apparaîtront ici.',
@@ -31,7 +31,7 @@ const TEXTS = {
     settings: 'Paramètres', language: 'Langue', theme: 'Thème', desktopTitle: 'Skywave pour Windows',
     desktopText: "L'application de bureau ajoute la reconnaissance des chansons avec pochettes, un égaliseur, un volume égalisé, des visualiseurs et bien plus.",
     desktopButton: 'Télécharger pour Windows', credits: 'Stations de Radio Browser · Libre et open source' },
-  pt: { discover: 'Descobrir', discoverSub: 'Estações escolhidas para você', search: 'Buscar', favorites: 'Favoritas', recent: 'Recentes',
+  pt: { imported: n => `${n} favoritas adicionadas do seu computador.`, importSkipped: n => `${n} não puderam ser adicionadas porque só transmitem por http.`, discover: 'Descobrir', discoverSub: 'Estações escolhidas para você', search: 'Buscar', favorites: 'Favoritas', recent: 'Recentes',
     searchButton: 'Buscar', name: 'Nome da estação', country: 'País', genre: 'Gênero', searching: 'Buscando…', none: 'Nenhuma estação encontrada.',
     found: n => `${n} estações encontradas.`, error: 'Não foi possível acessar o catálogo de estações. Verifique sua conexão.',
     favEmpty: 'Toque no coração de uma estação para salvá-la aqui.', recentEmpty: 'As estações que você ouvir vão aparecer aqui.',
@@ -40,7 +40,7 @@ const TEXTS = {
     settings: 'Configurações', language: 'Idioma', theme: 'Tema', desktopTitle: 'Skywave para Windows',
     desktopText: 'O app para computador adiciona reconhecimento de músicas com capas, equalizador, volume equilibrado, visualizadores e muito mais.',
     desktopButton: 'Baixar para Windows', credits: 'Estações do Radio Browser · Livre e de código aberto' },
-  de: { discover: 'Entdecken', discoverSub: 'Für dich ausgewählte Sender', search: 'Suche', favorites: 'Favoriten', recent: 'Zuletzt',
+  de: { imported: n => `${n} Favoriten vom Computer hinzugefügt.`, importSkipped: n => `${n} konnten nicht hinzugefügt werden, weil sie nur über http senden.`, discover: 'Entdecken', discoverSub: 'Für dich ausgewählte Sender', search: 'Suche', favorites: 'Favoriten', recent: 'Zuletzt',
     searchButton: 'Suchen', name: 'Sendername', country: 'Land', genre: 'Genre', searching: 'Suche…', none: 'Keine Sender gefunden.',
     found: n => `${n} Sender gefunden.`, error: 'Der Senderkatalog ist nicht erreichbar. Prüfe deine Verbindung.',
     favEmpty: 'Tippe auf das Herz eines Senders, um ihn hier zu speichern.', recentEmpty: 'Die Sender, die du hörst, erscheinen hier.',
@@ -340,6 +340,40 @@ function buildSettings() {
   document.querySelectorAll('.theme').forEach(b => b.onclick = () => applyTheme(b.dataset.id));
 }
 
+// ── Favorites from the desktop app ─────────────────────────────────────
+// The desktop app's "Send to phone" opens this page with #import=<station ids, 16 bytes each, base64url>.
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').hidden = true, 6000);
+}
+
+async function importFavorites() {
+  const m = location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+  const ids = [];
+  for (let i = 0; i + 16 <= bin.length; i += 16) {
+    const h = [...bin.slice(i, i + 16)].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+    ids.push(`${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`);
+  }
+  if (!ids.length) return;
+  try {
+    const found = await api('/json/stations/byuuid?uuids=' + ids.join(','));
+    const playable = found.filter(s => (s.url_resolved || '').startsWith('https://')).map(slim)
+      .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    const added = playable.filter(s => !isFav(s));
+    favorites = [...favorites, ...added];
+    save('favorites', favorites);
+    show('favorites');
+    toast([T().imported(added.length), found.length > playable.length ? T().importSkipped(found.length - playable.length) : '']
+      .filter(Boolean).join(' '));
+  } catch { toast(T().error); }
+}
+
 // ── Start ──────────────────────────────────────────────────────────────
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.page));
 $('searchForm').onsubmit = e => { e.preventDefault(); search(); };
@@ -388,4 +422,6 @@ updatePlayer();
 show('discover');
 loadFilters();
 loadDiscover();
+importFavorites();
+window.addEventListener('hashchange', importFavorites);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
